@@ -54,7 +54,7 @@ const T = {
     cols: ["Fecha", "Caso", "Qué pasó", "Costo", "Fuente"],
     log: [
       ["jun 2023", "Mata v. Avianca", "Abogados presentaron ante un tribunal de Nueva York casos inexistentes inventados por ChatGPT.", "Sanción de USD 5.000", "Fallo", "https://law.justia.com/cases/federal/district-courts/new-york/nysdce/1:2022cv01461/575368/54/"],
-      ["feb 2024", "Moffatt v. Air Canada", "El chatbot de la aerolínea inventó una política de reembolso. La empresa aleguó que el chatbot respondía por sí solo; el tribunal lo rechazó.", "CAD 650,88 más intereses y costas", "Fallo", "https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do"],
+      ["feb 2024", "Moffatt v. Air Canada", "El chatbot de la aerolínea inventó una política de reembolso. La empresa alegó que el chatbot respondía por sí solo; el tribunal lo rechazó.", "CAD 650,88 más intereses y costas", "Fallo", "https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do"],
       ["jul 2025", "Replit y SaaStr", "Un agente de programación borró una base de producción con 1.206 registros de ejecutivos y 1.196 de empresas, pese a un congelamiento de código.", "Datos recuperados por reversión", "Relato del afectado", "https://www.saastr.com/replits-new-release-address-most-of-the-challenges-we-hit-vibe-coding-but-is-prosumer-vibe-coding-really-ready-for-commercial-apps-yet/"],
     ],
     s3: "Cómo entregamos",
