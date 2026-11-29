@@ -1,15 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: oklch(0.4 0.17 300);
-  --color-primary-foreground: oklch(0.975 0.006 270);
+  --color-primary: oklch(0.37 0.17 300);
+  --color-on-primary: oklch(0.975 0.006 270);
   --color-background: oklch(0.975 0.006 270);
   --color-foreground: oklch(0.2 0.03 275);
   --color-verdict-pass: oklch(0.5 0.13 155);
-  --color-verdict-fail: oklch(0.52 0.19 28);
+  --color-verdict-fail: oklch(0.47 0.19 28);
   --color-verdict-open: oklch(0.5 0.05 270);
   --color-sheet: oklch(0.995 0.003 270);
   --color-rule: oklch(0.86 0.012 270);
+  --color-band: oklch(0.27 0.09 295);
+  --color-band-foreground: oklch(0.97 0.01 290);
 
   --font-sans: "Schibsted Grotesk", system-ui, sans-serif;
   --font-display: "Schibsted Grotesk", system-ui, sans-serif;
@@ -28,6 +30,9 @@
   --text-2xl: 26px;
   --text-2xl--line-height: calc(32 / 26);
   --text-2xl--letter-spacing: -0.01em;
+  --text-3xl: 32px;
+  --text-3xl--line-height: calc(38 / 32);
+  --text-3xl--letter-spacing: -0.015em;
   --text-4xl: 38px;
   --text-4xl--line-height: calc(42 / 38);
   --text-4xl--letter-spacing: -0.02em;
@@ -41,9 +46,34 @@
   --radius: 2px;
 }
 
-html,
-body {
-  height: 100%;
+/* Noche: tinta violeta oscura, el sello se aclara. */
+.dark {
+  --color-primary: oklch(0.74 0.14 300);
+  --color-on-primary: oklch(0.17 0.03 280);
+  --color-background: oklch(0.18 0.025 280);
+  --color-foreground: oklch(0.93 0.01 270);
+  --color-verdict-pass: oklch(0.76 0.14 155);
+  --color-verdict-fail: oklch(0.73 0.16 28);
+  --color-verdict-open: oklch(0.74 0.05 270);
+  --color-sheet: oklch(0.225 0.03 280);
+  --color-rule: oklch(0.34 0.03 280);
+  --color-band: oklch(0.3 0.1 295);
+  --color-band-foreground: oklch(0.97 0.01 290);
+}
+
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -53,11 +83,17 @@ body {
   line-height: var(--text-base--line-height);
   color: var(--color-foreground);
   background: var(--color-background);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
-#root {
-  height: 100dvh;
-  overflow: auto;
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+summary::-webkit-details-marker {
+  display: none;
 }
 
 ::selection {

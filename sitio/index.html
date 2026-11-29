@@ -2,12 +2,29 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ICCA Engine · Auditoría independiente de cifras de IA</title>
-    <meta name="description" content="Auditamos lo que una empresa dice que su IA hace, cómo lo midió y qué pasa cuando falla." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ICCA Engine · Auditoría independiente de IA</title>
+    <meta name="description" content="Auditamos lo que una empresa dice que su IA hace, cómo lo midió y qué pasa cuando falla. En español, portugués e inglés." />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f6f6f9" />
+    <meta property="og:title" content="ICCA Engine" />
+    <meta property="og:description" content="Independent AI audits · Auditoría independiente de IA · Auditoria independente de IA" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://icca-engine.com/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@350;400;450;500;550;600;650;700;750&display=swap" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@350;400;450;500;550;600;650;700;750&display=swap" />
+    <script>
+      try {
+        var saved = localStorage.getItem("icca-theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (dark) {
+          document.documentElement.classList.add("dark");
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", "#16121f");
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
