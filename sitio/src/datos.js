@@ -2,6 +2,7 @@
 import { COUNTRIES as BASE, UI as UI0 } from "./paises";
 import { EN, EN_UI, US } from "./paises_extra";
 import { NEW } from "./paises_nuevos";
+import { FIX } from "./paises_correcciones";
 
 export const UI = { ...UI0, en: EN_UI };
 
@@ -17,5 +18,5 @@ export const COUNTRIES = [
     };
   }),
   US,
-  ...NEW,
+  ...NEW.map((c) => FIX.find((f) => f.id === c.id) || c),
 ];
