@@ -6,16 +6,18 @@
   Diseño. Tipo: Schibsted Grotesk para todo, IBM Plex Mono sólo en cifras y veredictos.
   Color: papel de informe de día, tinta de noche; violeta de sello como único acento; verde, rojo y gris
   de veredicto sólo donde hay veredicto. Firma: los sellos PASS, FAIL y NO MEDIDO y la calculadora de margen.
-  Estructura: hero con informe real, servicios en tres frentes, calculadora, método numerado (es secuencia),
-  países con fuente, límites, preguntas. Sin clientes, años, equipo ni certificaciones afirmados.
+  Estructura: hero con informe real, servicios en tres frentes, calculadora, proceso numerado (es secuencia),
+  armador de paquete por región y servicio (la entrega depende de lo que se pida), países con fuente, límites, preguntas. Sin clientes, años, equipo ni certificaciones afirmados.
 */
 import { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowUpRight, Ban, Bot, ClipboardCheck, FileSearch, Menu, Moon, Plus, Repeat, Scale, ScanText, ShieldAlert, Siren, Sun, Workflow, X,
+  ArrowUpRight, Ban, Bot, Check, ClipboardCheck, FileSearch, Menu, Moon, Plus, Repeat, Scale, ScanText, ShieldAlert, Siren, Sun, Workflow, X,
 } from "lucide-react";
 import { COUNTRIES, UI } from "./datos";
-import { APART, LANGS, MONTHS, SERVICES, T } from "./content";
+import { APART, LANGS, MONTHS, SERVICES } from "./content";
+import { T } from "./content_v5";
+import { COUNTRY_LIST, DELIVERY, PK, PRESETS, REGIONS } from "./paquete";
 
 const CONTACT = "profeabrahamm@gmail.com";
 const ICONS = { Bot, ClipboardCheck, FileSearch, Repeat, Scale, ScanText, ShieldAlert, Siren, Workflow };
@@ -116,6 +118,139 @@ function Calculator({ t, lang }) {
   );
 }
 
+function Builder({ lang, region, onRegion, country, onCountry, picked, setPicked, delivLang, setDelivLang, data }) {
+  const p = PK[lang];
+  const countries = COUNTRY_LIST.filter((x) => x.region === region);
+  const sel = COUNTRY_LIST.find((x) => x.id === country);
+  const toggle = (i) => setPicked((cur) => (cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i].sort((x, y) => x - y)));
+  const names = picked.map((i) => SERVICES[i][lang][0]);
+  const regionName = REGIONS.find((r) => r.id === region).name[lang];
+  const mail = `mailto:${CONTACT}?subject=${encodeURIComponent(p.mailSubject)}&body=${encodeURIComponent(p.mailBody(sel.name[lang], regionName, names.join("; "), p.langName[delivLang]))}`;
+  const chip = (on) => `min-h-11 border px-4 py-2 font-medium ${on ? "border-primary bg-primary text-on-primary" : "border-rule text-foreground/78 hover:border-primary hover:text-primary"}`;
+  const label = "font-mono text-sm uppercase tracking-widest text-foreground/72";
+  return (
+    <div className="mt-12 grid gap-12">
+      <div>
+        <h3 className="font-display text-2xl font-bold"><span className="mr-3 font-mono text-base text-primary">1</span>{p.s1}</h3>
+        <div className="mt-5 grid gap-5">
+          <div>
+            <p className={label}>{p.region}</p>
+            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={p.region}>
+              {REGIONS.map((r) => (
+                <button key={r.id} type="button" aria-pressed={region === r.id} onClick={() => onRegion(r.id)} className={chip(region === r.id)}>
+                  {r.name[lang]}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className={label}>{p.country}</p>
+            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={p.country}>
+              {countries.map((k) => (
+                <button key={k.id} type="button" aria-pressed={country === k.id} onClick={() => onCountry(k.id)} className={chip(country === k.id)}>
+                  {k.name[lang]}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 className="font-display text-2xl font-bold"><span className="mr-3 font-mono text-base text-primary">2</span>{p.s2}</h3>
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <span className={`${label} mr-2`}>{p.presets}</span>
+          {PRESETS.map((ids, k) => (
+            <button key={k} type="button" onClick={() => setPicked(ids.slice().sort((x, y) => x - y))} className="min-h-11 border border-dashed border-rule px-4 py-2 text-foreground/80 hover:border-primary hover:text-primary">
+              {p.presetNames[k]}
+            </button>
+          ))}
+          <button type="button" onClick={() => setPicked([])} className="min-h-11 px-3 py-2 text-foreground/72 underline underline-offset-4 hover:text-primary">
+            {p.clear}
+          </button>
+        </div>
+        <div className="mt-5 grid gap-px border border-rule bg-rule @3xl:grid-cols-3">
+          {SERVICES.map((s, i) => {
+            const Icon = ICONS[s.icon];
+            const on = picked.includes(i);
+            return (
+              <button key={s.icon} type="button" aria-pressed={on} onClick={() => toggle(i)} className={`flex min-h-16 items-center gap-3 p-4 text-left ${on ? "bg-primary text-on-primary" : "bg-sheet hover:bg-background"}`}>
+                <Icon size={22} className={on ? "" : "text-primary"} aria-hidden="true" />
+                <span className="flex-1 text-base font-medium">{s[lang][0]}</span>
+                {on && <Check size={20} aria-hidden="true" />}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div>
+        <h3 className="font-display text-2xl font-bold"><span className="mr-3 font-mono text-base text-primary">3</span>{p.s3}</h3>
+        {picked.length === 0 ? (
+          <p className="mt-5 border border-dashed border-rule p-6 text-lg text-foreground/78">{p.empty}</p>
+        ) : (
+          <div className="mt-5 grid gap-px border border-rule bg-rule">
+            {picked.map((i) => {
+              const s = SERVICES[i];
+              const d = DELIVERY[i];
+              return (
+                <article key={s.icon} className="grid gap-4 bg-sheet p-6 @3xl:grid-cols-[1fr_1fr_1fr] @3xl:gap-8">
+                  <div>
+                    <h4 className="font-display text-xl font-bold">{s[lang][0]}</h4>
+                    <p className="mt-2 inline-block border border-rule px-2 py-0.5 font-mono text-sm text-foreground/76">{s[lang][3]}</p>
+                    {d.auth && <p className="mt-3 font-mono text-sm text-verdict-fail">{p.auth}</p>}
+                  </div>
+                  <div>
+                    <p className={label}>{p.deliver}</p>
+                    <ul className="mt-2 grid gap-2 text-base">
+                      {d[lang].e.map((x) => (
+                        <li key={x} className="flex gap-2"><Check size={18} className="mt-1 shrink-0 text-verdict-pass" aria-hidden="true" /><span>{x}</span></li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <p className={label}>{p.needs}</p>
+                    <ul className="mt-2 grid gap-2 text-base text-foreground/80">
+                      {d[lang].n.map((x) => (
+                        <li key={x} className="flex gap-2"><Plus size={18} className="mt-1 shrink-0 text-primary" aria-hidden="true" /><span>{x}</span></li>
+                      ))}
+                    </ul>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+        {picked.includes(6) && (
+          <p className="mt-4 border-l-2 border-primary pl-4 text-base">
+            {data ? p.inCountry(sel.name[lang], data.reg.length, data.cases.length) : p.noData(sel.name[lang])}{" "}
+            {data && (
+              <a href="#paises" className="text-primary underline underline-offset-4">{p.see}</a>
+            )}
+          </p>
+        )}
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-foreground pt-6">
+          <div className="flex items-center gap-2" role="group" aria-label={p.lang}>
+            <span className={label}>{p.lang}</span>
+            <div className="flex font-mono text-sm">
+              {LANGS.map((l) => (
+                <button key={l} type="button" aria-pressed={delivLang === l} onClick={() => setDelivLang(l)} className={`min-h-10 min-w-10 border border-rule px-2 uppercase ${delivLang === l ? "bg-primary text-on-primary" : "text-foreground/76 hover:text-primary"}`}>
+                  {l}
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className="flex-1 font-mono text-sm text-foreground/78">{p.sum(picked.length, sel.name[lang], p.langName[delivLang])}</p>
+          <a href={mail} aria-disabled={picked.length === 0} className={`inline-flex min-h-12 items-center gap-2 px-5 py-3 font-medium ${picked.length === 0 ? "pointer-events-none bg-rule text-foreground/60" : "bg-primary text-on-primary hover:bg-foreground hover:text-background"}`}>
+            {p.quote} <ArrowUpRight size={18} />
+          </a>
+        </div>
+        <p className="mt-3 text-base text-foreground/72">{p.quoteNote}</p>
+      </div>
+    </div>
+  );
+}
+
 function Seal({ className = "" }) {
   return (
     <span className={`inline-flex size-8 items-center justify-center border-2 border-primary font-mono text-sm font-bold text-primary ${className}`} aria-hidden="true">
@@ -129,9 +264,27 @@ export default function App() {
   const [dark, setDark] = useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("dark"));
   const [open, setOpen] = useState(false);
   const [country, setCountry] = useState(() => (readLang() === "en" ? "us" : "ar"));
+  const [region, setRegion] = useState(() => (readLang() === "en" ? "na" : "sa"));
+  const [picked, setPicked] = useState([]);
+  const [delivLangSel, setDelivLang] = useState(null);
+  const delivLang = delivLangSel || lang;
   const t = T[lang];
   const u = UI[lang];
+  const pk = PK[lang];
   const c = COUNTRIES.find((x) => x.id === country);
+  const onRegion = (r) => {
+    setRegion(r);
+    const list = COUNTRY_LIST.filter((x) => x.region === r);
+    if (!list.some((x) => x.id === country)) {
+      const withData = list.find((x) => COUNTRIES.some((k) => k.id === x.id));
+      setCountry((withData || list[0]).id);
+    }
+  };
+  const onCountry = (id) => {
+    setCountry(id);
+    setRegion(COUNTRY_LIST.find((x) => x.id === id).region);
+  };
+  const togglePick = (i) => setPicked((cur) => (cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i].sort((x, y) => x - y)));
   const mail = `mailto:${CONTACT}?subject=${encodeURIComponent(t.mailSubject)}`;
   const month = (d) => (lang === "es" ? d : d.replace(/^(\w{3})/, (m) => MONTHS[lang][m] || m));
 
@@ -157,7 +310,10 @@ export default function App() {
 
   const pickLang = (l) => {
     setLang(l);
-    if (country === "ar" || country === "us") setCountry(l === "en" ? "us" : "ar");
+    if (country === "ar" || country === "us") {
+      setCountry(l === "en" ? "us" : "ar");
+      setRegion(l === "en" ? "na" : "sa");
+    }
   };
 
   const langs = (className = "") => (
@@ -287,7 +443,16 @@ export default function App() {
         </section>
 
         <div className="border-y border-rule bg-sheet">
-          <p className="mx-auto max-w-6xl px-4 py-4 font-mono text-sm text-foreground/78 @3xl:px-6">{t.cover}</p>
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 @3xl:px-6">
+            <p className="font-mono text-sm text-foreground/78">{t.cover}</p>
+            <div className="flex flex-wrap gap-2">
+              {REGIONS.map((r) => (
+                <a key={r.id} href="#paquete" onClick={() => onRegion(r.id)} className="inline-flex min-h-10 items-center border border-rule px-3 py-1.5 text-base hover:border-primary hover:text-primary">
+                  {r.name[lang]}
+                </a>
+              ))}
+            </div>
+          </div>
         </div>
 
         <section id="servicios" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-20 @3xl:px-6 @3xl:py-24">
@@ -303,6 +468,8 @@ export default function App() {
                     const [name, desc, out, mode] = s[lang];
                     const Icon = ICONS[s.icon];
                     const span = list.length % 2 === 1 && i === list.length - 1 ? "@3xl:col-span-2" : "";
+                    const idx = SERVICES.indexOf(s);
+                    const on = picked.includes(idx);
                     return (
                       <article key={s.icon} className={`grid content-start gap-3 bg-sheet p-6 ${span}`}>
                         <div className="flex items-start justify-between gap-4">
@@ -314,6 +481,10 @@ export default function App() {
                         <p className="font-mono text-sm text-foreground/76">
                           <span className="text-foreground">{t.sv.out}:</span> {out}
                         </p>
+                        <button type="button" aria-pressed={on} onClick={() => togglePick(idx)} className={`mt-1 inline-flex min-h-11 items-center gap-2 justify-self-start border px-3 py-2 text-base ${on ? "border-primary bg-primary text-on-primary" : "border-rule text-foreground/80 hover:border-primary hover:text-primary"}`}>
+                          {on ? <Check size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
+                          {on ? pk.added : pk.add}
+                        </button>
                       </article>
                     );
                   })}
@@ -330,6 +501,15 @@ export default function App() {
               <h4 className="font-display text-xl font-bold">{APART[lang][0]}</h4>
               <p className="mt-1 text-base text-foreground/75">{APART[lang][1]}</p>
             </div>
+          </div>
+        </section>
+
+        <section id="paquete" className="scroll-mt-16 border-t border-rule">
+          <div className="mx-auto max-w-6xl px-4 py-20 @3xl:px-6 @3xl:py-24">
+            <h2 className="font-display text-4xl font-bold tracking-tight">{pk.title}</h2>
+            <p className="mt-3 max-w-3xl text-lg text-foreground/78">{pk.sub}</p>
+            <p className="mt-3 max-w-3xl font-mono text-sm text-primary">{pk.together}</p>
+            <Builder lang={lang} region={region} onRegion={onRegion} country={country} onCountry={onCountry} picked={picked} setPicked={setPicked} delivLang={delivLang} setDelivLang={setDelivLang} data={c} />
           </div>
         </section>
 
@@ -367,19 +547,31 @@ export default function App() {
           <div className="mx-auto max-w-6xl px-4 py-20 @3xl:px-6 @3xl:py-24">
             <h2 className="font-display text-4xl font-bold tracking-tight">{u.title}</h2>
             <p className="mt-3 max-w-2xl text-lg text-foreground/78">{u.sub}</p>
-            <div className="mt-10 flex flex-wrap gap-2" role="group" aria-label={u.title}>
-              {COUNTRIES.map((k) => (
+            <div className="mt-10 flex flex-wrap gap-2" role="group" aria-label={pk.region}>
+              {REGIONS.map((r) => (
+                <button key={r.id} type="button" aria-pressed={region === r.id} onClick={() => onRegion(r.id)} className={`min-h-11 border px-4 py-2 font-medium ${region === r.id ? "border-foreground bg-foreground text-background" : "border-rule text-foreground/78 hover:border-foreground"}`}>
+                  {r.name[lang]}
+                </button>
+              ))}
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={u.title}>
+              {COUNTRY_LIST.filter((x) => x.region === region).map((k) => (
                 <button
                   key={k.id}
                   type="button"
                   aria-pressed={country === k.id}
-                  onClick={() => setCountry(k.id)}
-                  className={`min-h-11 border px-4 py-2 font-medium ${country === k.id ? "border-primary bg-primary text-on-primary" : "border-rule text-foreground/75 hover:border-primary hover:text-primary"}`}
+                  onClick={() => onCountry(k.id)}
+                  className={`min-h-11 border px-4 py-2 font-medium ${country === k.id ? "border-primary bg-primary text-on-primary" : `${COUNTRIES.some((x) => x.id === k.id) ? "border-rule" : "border-dashed border-rule"} text-foreground/78 hover:border-primary hover:text-primary`}`}
                 >
                   {k.name[lang]}
                 </button>
               ))}
             </div>
+            {!c && (
+              <p className="mt-10 border border-dashed border-rule p-6 text-lg text-foreground/78">{pk.noData(COUNTRY_LIST.find((x) => x.id === country).name[lang])}</p>
+            )}
+            {c && (
+            <>
             <div className="mt-10 grid gap-12 @5xl:grid-cols-2" key={c.id}>
               <div>
                 <h3 className="border-b border-foreground pb-3 font-mono text-sm uppercase tracking-widest text-foreground/72">{u.reg}</h3>
@@ -428,6 +620,8 @@ export default function App() {
                 <p className="mt-2 text-base text-foreground/78">{u.noctx}</p>
               )}
             </div>
+            </>
+            )}
           </div>
         </section>
 
