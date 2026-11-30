@@ -6,6 +6,7 @@
     "build": "vite build"
   },
   "dependencies": {
+    "country-flag-icons": "1.6.20",
     "framer-motion": "13.5.0",
     "lucide-react": "0.577.0",
     "react": "19.2.8",
