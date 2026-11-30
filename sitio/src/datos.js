@@ -1,6 +1,7 @@
 // Une los datos base (es, pt) con el inglés y Estados Unidos.
 import { COUNTRIES as BASE, UI as UI0 } from "./paises";
 import { EN, EN_UI, US } from "./paises_extra";
+import { NEW } from "./paises_nuevos";
 
 export const UI = { ...UI0, en: EN_UI };
 
@@ -16,4 +17,5 @@ export const COUNTRIES = [
     };
   }),
   US,
+  ...NEW,
 ];
