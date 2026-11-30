@@ -40,6 +40,12 @@ export function Audiencias({ v, setPicked }) {
                     ? <a key={c} href={it.href} target="_blank" rel="noreferrer" className="border border-verdict-fail px-2 py-0.5 text-verdict-fail underline underline-offset-4 hover:bg-verdict-fail hover:text-background">{c}<ArrowUpRight size={14} className="ml-1 inline align-baseline" aria-hidden="true" /></a>
                     : <span key={c} className="border border-verdict-fail px-2 py-0.5 text-verdict-fail">{c}</span>))}
                 </p>
+                {it.note && (
+                  <p className="mt-5 border-l-2 border-primary bg-primary/5 py-2 pl-4 text-base text-foreground/85">
+                    <span className="block font-mono text-sm uppercase tracking-widest text-primary">{it.noteLabel}</span>
+                    {it.note}
+                  </p>
+                )}
                 <a
                   href="#paquete"
                   onClick={() => setPicked(it.pick.slice().sort((x, y) => x - y))}

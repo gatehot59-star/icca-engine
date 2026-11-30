@@ -10,6 +10,8 @@ export const IND = {
       label: "Dato oficial",
       cases: ["IBGE, PINTEC Semestral, 2025"],
       href: URL_IBGE,
+      noteLabel: "Para TI y operaciones",
+      note: "Si ya leen remitos, órdenes o facturas con IA, medimos la exactitud sobre una muestra de sus propios documentos y entregamos un informe que otro puede repetir. Si usan agentes, revisamos qué permisos tienen, qué topes de gasto y qué pueden ejecutar sin que nadie lo apruebe.",
     },
     pt: {
       hook: "A indústria já usa IA: 41,9 % no Brasil.",
@@ -17,6 +19,8 @@ export const IND = {
       label: "Dado oficial",
       cases: ["IBGE, PINTEC Semestral, 2025"],
       href: URL_IBGE,
+      noteLabel: "Para TI e operações",
+      note: "Se vocês já leem remessas, pedidos ou faturas com IA, medimos a exatidão em uma amostra dos seus próprios documentos e entregamos um relatório que outra pessoa pode repetir. Se usam agentes, revisamos quais permissões têm, quais limites de gasto e o que podem executar sem que ninguém aprove.",
     },
     en: {
       hook: "Industry already uses AI: 41.9% in Brazil.",
@@ -24,6 +28,8 @@ export const IND = {
       label: "Official data",
       cases: ["IBGE, PINTEC Semestral, 2025"],
       href: URL_IBGE,
+      noteLabel: "For IT and operations",
+      note: "If you already read delivery notes, purchase orders or invoices with AI, we measure accuracy on a sample of your own documents and deliver a report someone else can repeat. If you run agents, we review their permissions, spending limits and what they can execute without anyone approving it.",
     },
   },
 };
