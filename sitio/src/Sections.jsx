@@ -9,6 +9,8 @@ import Flag from "./Flag";
 import { Seal } from "./Logo";
 import { Reveal } from "./Reveal";
 import { Stamp } from "./Hero";
+import { V } from "./v6";
+import { IND } from "./ind";
 import { CONTACT, ICONS } from "./shared";
 
 const H2 = "font-display text-4xl font-bold tracking-tight @3xl:text-5xl";
@@ -17,11 +19,13 @@ const AUD_ICON = { legal: Scale, comercio: Store, industria: Factory };
 
 export function Audiencias({ v, setPicked }) {
   const a = v.aud;
+  const lang = Object.keys(V).find((k) => V[k] === v) || "es";
+  const items = a.items.map((it) => (IND[it.k] ? { ...it, ...IND[it.k][lang] } : it));
   return (
     <section id="audiencias" className={`scroll-mt-16 ${WRAP}`}>
       <Reveal><h2 className={H2}>{a.title}</h2><p className="mt-3 max-w-3xl text-lg text-foreground/80">{a.sub}</p></Reveal>
       <div className="mt-12 grid gap-6 @5xl:grid-cols-3">
-        {a.items.map((it, i) => {
+        {items.map((it, i) => {
           const Icon = AUD_ICON[it.k];
           return (
             <Reveal key={it.k} delay={i * 0.1}>
@@ -31,8 +35,10 @@ export function Audiencias({ v, setPicked }) {
                 <h3 className="mt-2 font-display text-2xl font-bold leading-tight">{it.hook}</h3>
                 <p className="mt-3 text-base text-foreground/80">{it.text}</p>
                 <p className="mt-5 flex flex-wrap items-center gap-2 font-mono text-sm text-foreground/76">
-                  {a.cases}:
-                  {it.cases.map((c) => <span key={c} className="border border-verdict-fail px-2 py-0.5 text-verdict-fail">{c}</span>)}
+                  {it.label || a.cases}:
+                  {it.cases.map((c) => (it.href
+                    ? <a key={c} href={it.href} target="_blank" rel="noreferrer" className="border border-verdict-fail px-2 py-0.5 text-verdict-fail underline underline-offset-4 hover:bg-verdict-fail hover:text-background">{c}<ArrowUpRight size={14} className="ml-1 inline align-baseline" aria-hidden="true" /></a>
+                    : <span key={c} className="border border-verdict-fail px-2 py-0.5 text-verdict-fail">{c}</span>))}
                 </p>
                 <a
                   href="#paquete"
