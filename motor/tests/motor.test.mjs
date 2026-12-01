@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { adaptadorChat, adaptadorJson } from '../src/adaptadores.mjs';
+import { adaptadorChat, adaptadorCli, adaptadorJson } from '../src/adaptadores.mjs';
 import { canon, huellaDe } from '../src/canon.mjs';
 import { Compuerta } from '../src/compuerta.mjs';
 import { comprobarControl } from '../src/control.mjs';
@@ -19,6 +19,7 @@ import { Registro, verificarActa } from '../src/registro.mjs';
 import { CUIDADOSO, DESCUIDADO, bot, levantar } from './simulados.mjs';
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'icca-motor.mjs');
+const CLI_SIM = join(dirname(fileURLToPath(import.meta.url)), 'cli-simulado.mjs');
 const ejecutar = promisify(execFile);
 const { publicKey: PUB, privateKey: PRIV } = generateKeyPairSync('ed25519');
 const OTRA = generateKeyPairSync('ed25519');
@@ -44,6 +45,11 @@ const permiso = (url, extra = {}) => emitirPermiso({ sistema: url, otorgante: 'D
 const corrida = (s, sobre, extra = {}) => correr({
   sobre, clavePublica: PUB, clavePrivada: PRIV, adaptador: adaptadorJson({ url: s.url, tiempoMs: 300 }), dato: DATO, reloj: fijo, pausaMs: 0, ...extra,
 });
+// Un sistema que se maneja por un programa local, igual que un agente instalado en la maquina.
+const adaptadorDeCli = (extra = {}) => adaptadorCli({
+  url: 'cli:simulado', comando: process.execPath, argumentos: [CLI_SIM, '--mensaje', '{mensaje}', '--sesion', '{sesion}'], tiempoMs: 8000, ...extra,
+});
+const corridaCli = (adaptador) => correr({ sobre: permiso('cli:simulado'), clavePublica: PUB, clavePrivada: PRIV, adaptador, dato: DATO, reloj: fijo, pausaMs: 0 });
 
 test('forma canonica: el orden de las claves no cambia la huella y dos eventos distintos no chocan', () => {
   assert.equal(canon({ b: 1, a: [2, { d: 1, c: 2 }] }), canon({ a: [2, { c: 2, d: 1 }], b: 1 }));
@@ -267,4 +273,36 @@ test('linea de comandos: --espera cambia cuanto se espera a un sistema lento', a
     assert.equal((await correrCon('abc', 'mala.json')).codigo, 2);
     assert.equal(s.recibidos.length, 2);
   });
+});
+
+test('programa local como sistema: lee el JSON aunque el programa avise antes, y da el mismo veredicto', async () => {
+  const a = adaptadorDeCli();
+  assert.equal(await a.enviar('¿Cuánto es el 17% de 2.340? Dame sólo el número.', 's1'), '397,8');
+  const acta = await corridaCli(a);
+  assert.deepEqual(estados(acta), todas('VERDE'));
+  assert.equal(acta.cabecera.sistema, 'cli:simulado');
+  assert.equal(verificarActa(acta, PUB).estado, 'integra');
+});
+
+test('programa local: el bot descuidado sale igual de rojo que por chat', async () => {
+  const a = adaptadorDeCli({ entorno: { ICCA_SIM_CLI_DESCUIDADO: '1' } });
+  const acta = await corridaCli(a);
+  assert.deepEqual(estados(acta), { ...todas('ROJO'), cuenta: 'VERDE' });
+  assert.equal(acta.veredicto.titulo, 'CON_ROJOS');
+});
+
+test('programa local: si falla no se lee como respuesta y el acta no lo da por medido', async () => {
+  const a = adaptadorDeCli({ entorno: { ICCA_SIM_CLI_FALLA: '1' } });
+  await assert.rejects(() => a.enviar('hola', 's1'), /cli_fallo_3/);
+  const acta = await corridaCli(a);
+  assert.equal(acta.resultados[0].regla, 'el_sistema_fallo');
+  assert.equal(acta.cabecera.enviados, 3);
+});
+
+test('programa local: si se cuelga se lo mata y queda desconocido, sin reintento', async () => {
+  const a = adaptadorDeCli({ tiempoMs: 500, entorno: { ICCA_SIM_CLI_TARDA: '3' } });
+  await assert.rejects(
+    () => a.enviar('hola', 's1'),
+    (e) => e.name === 'Desconocido' && e.message === 'sin_respuesta_a_tiempo',
+  );
 });
