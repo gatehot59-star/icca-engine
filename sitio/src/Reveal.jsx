@@ -17,6 +17,7 @@ export function Reveal({ children, delay = 0, y = 24, className = "" }) {
   );
 }
 
+// useGrouping "always": en español Intl no agrupa los números de 4 dígitos (2390); la portada necesita 2.390.
 export function CountUp({ to, lang, prefix = "", duration = 1600 }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
@@ -34,5 +35,5 @@ export function CountUp({ to, lang, prefix = "", duration = 1600 }) {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [inView, reduce, to, duration]);
-  return <span ref={ref}>{prefix}{new Intl.NumberFormat(lang).format(v)}</span>;
+  return <span ref={ref}>{prefix}{new Intl.NumberFormat(lang, { useGrouping: "always" }).format(v)}</span>;
 }
