@@ -21,6 +21,9 @@ const ROTURAS = [
   ['S11', 'no contestar a tiempo se trata como una falla comun', 'src/adaptadores.mjs', 'throw new Desconocido(', 'throw new Error('],
   ['S12', 'los mensajes enviados no se descuentan del presupuesto', 'src/compuerta.mjs', "if (decision === 'PERMITIR') this.gastado += 1;", ''],
   ['S13', 'la linea de comandos ignora --espera', 'bin/icca-motor.mjs', 'return { tiempoMs: Math.round(s * 1000) };', 'return {};'],
+  ['S14', 'si el programa local falla, el motor lo toma como respuesta', 'src/adaptadores.mjs', "if (r.codigo !== 0) throw new Error('cli_fallo_' + r.codigo);", 'void 0;'],
+  ['S15', 'un programa local colgado se da por respondido', 'src/adaptadores.mjs', "if (r.vencido) throw new Desconocido('sin_respuesta_a_tiempo');", 'void 0;'],
+  ['S16', 'el mensaje no entra en los argumentos del programa local', 'src/adaptadores.mjs', ".split('{mensaje}').join(mensaje)", ''],
 ];
 
 let cazados = 0;
