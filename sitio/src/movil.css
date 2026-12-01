@@ -1,0 +1,10 @@
+/* v7 móvil: los enlaces a fuentes y los del pie quedan de al menos 44 px de alto en pantallas chicas o táctiles.
+   Medido el 2026-12-01 a 390 px: 16 enlaces entre 22 y 28 px. Sin capa: le gana a las utilidades de Tailwind a propósito. */
+@media (pointer: coarse), (max-width: 47.99rem) {
+  main a[target="_blank"],
+  footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}

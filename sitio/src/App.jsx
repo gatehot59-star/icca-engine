@@ -18,13 +18,14 @@ import { PUERTAS } from "./puertas";
 import { COUNTRY_LIST, PK } from "./paquete";
 import { CONTACT } from "./shared";
 import "./effects.css";
+import "./movil.css";
 import Header from "./Header";
 import { Hero, Stats, Ticker } from "./Hero";
-import { Audiencias, Closing, Faq, FloatCta, Paises, Quienes, Servicios } from "./Sections";
+import { Audiencias, Closing, Faq, Paises, Quienes, Servicios } from "./Sections";
 import Builder from "./Builder";
 import Calculator from "./Calculator";
 import Casos from "./Casos";
-import Puertas from "./Puertas";
+import Puertas, { FloatPuertas } from "./Puertas";
 import { Reveal } from "./Reveal";
 
 function readLang() {
@@ -166,7 +167,7 @@ export default function App() {
         </div>
         <p className="mt-4 max-w-3xl text-foreground/72">{v.disclaimer}</p>
       </footer>
-      <FloatCta v={v} mail={DOORS} />
+      <FloatPuertas v={v} />
     </div>
   );
 }

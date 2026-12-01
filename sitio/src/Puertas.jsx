@@ -1,8 +1,9 @@
 // Cuatro puertas por lo que hace el visitante: producto, plazo, precio y un autodiagnostico de tres preguntas.
 // El autodiagnostico vive en el estado de React: no usa almacenamiento, cookies ni red.
-import { useState } from "react";
+// En celular las puertas van en 2x2 compacto y el panel se trae a la vista al tocar una (medido: 931 px apiladas).
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, ClipboardCheck, RotateCcw, Scale, Store, Wrench } from "lucide-react";
+import { ArrowUpRight, ClipboardCheck, RotateCcw, Scale, Store, Wrench, X } from "lucide-react";
 import { PUERTAS } from "./puertas";
 import { riskLevel } from "./diagnostico";
 import { CONTACT } from "./shared";
@@ -76,6 +77,16 @@ export default function Puertas({ lang }) {
   const reduce = useReducedMotion();
   const [sel, setSel] = useState(0);
   const d = p.doors[sel];
+  // Si el panel quedó debajo del 60% de la pantalla (celular), se trae a la vista; en escritorio queda donde está.
+  const pick = (i) => {
+    setSel(i);
+    requestAnimationFrame(() => {
+      const el = document.getElementById("puerta-panel");
+      if (el && el.getBoundingClientRect().top > window.innerHeight * 0.6) {
+        el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      }
+    });
+  };
   return (
     <section id="puertas" className="scroll-mt-16 border-t border-rule bg-sheet/60">
       <div className={WRAP}>
@@ -83,7 +94,7 @@ export default function Puertas({ lang }) {
           <h2 className={H2}>{p.title}</h2>
           <p className="mt-3 max-w-3xl text-lg text-foreground/80">{p.sub}</p>
         </Reveal>
-        <div className="mt-10 grid gap-3 @3xl:grid-cols-2 @5xl:grid-cols-4" role="tablist" aria-label={p.title}>
+        <div className="mt-8 grid grid-cols-2 gap-2 @3xl:mt-10 @3xl:gap-3 @5xl:grid-cols-4" role="tablist" aria-label={p.title}>
           {p.doors.map((x, i) => {
             const Icon = ICON[x.k];
             const on = i === sel;
@@ -95,13 +106,13 @@ export default function Puertas({ lang }) {
                 role="tab"
                 aria-selected={on}
                 aria-controls="puerta-panel"
-                onClick={() => setSel(i)}
-                className={`glass flex h-full flex-col items-start gap-3 p-5 text-left transition-transform duration-300 hover:-translate-y-1 ${on ? "ring-2 ring-primary" : ""}`}
+                onClick={() => pick(i)}
+                className={`glass flex h-full flex-col items-start gap-2 p-3 text-left transition-transform duration-300 hover:-translate-y-1 @3xl:gap-3 @3xl:p-5 ${on ? "ring-2 ring-primary" : ""}`}
               >
-                <Icon size={28} className={on ? "text-verdict-fail" : "text-primary"} aria-hidden="true" />
-                <span className="font-display text-xl font-bold leading-tight">{x.who}</span>
-                <span className="text-sm text-foreground/76">{x.for}</span>
-                <span className="mt-auto pt-2 font-mono text-sm text-primary">{x.product} · {x.from}</span>
+                <Icon size={28} className={`size-6 @3xl:size-7 ${on ? "text-verdict-fail" : "text-primary"}`} aria-hidden="true" />
+                <span className="font-display text-base font-bold leading-tight @3xl:text-xl">{x.who}</span>
+                <span className="hidden text-sm text-foreground/76 @3xl:block">{x.for}</span>
+                <span className="mt-auto pt-1 font-mono text-sm text-primary @3xl:pt-2">{x.product} · {x.from}</span>
               </button>
             );
           })}
@@ -116,11 +127,12 @@ export default function Puertas({ lang }) {
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? undefined : { opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="glass-strong mt-6 grid gap-8 p-6 @3xl:p-8 @5xl:grid-cols-[1.2fr_1fr]"
+            className="glass-strong mt-4 grid scroll-mt-20 gap-8 p-5 @3xl:mt-6 @3xl:p-8 @5xl:grid-cols-[1.2fr_1fr]"
           >
             <div>
               <p className="font-mono text-sm uppercase tracking-widest text-foreground/76">{d.who}</p>
-              <h3 className="mt-2 font-display text-3xl font-bold leading-tight">{d.hook}</h3>
+              <p className="mt-1 text-sm text-foreground/76 @3xl:hidden">{d.for}</p>
+              <h3 className="mt-2 font-display text-2xl font-bold leading-tight @3xl:text-3xl">{d.hook}</h3>
               <p className="mt-6 font-mono text-sm uppercase tracking-widest text-primary">{d.product}</p>
               <p className="mt-2 text-base text-foreground/85"><span className="font-medium text-foreground">{l.gets}:</span> {d.gets}</p>
               <dl className="mt-6 divide-y divide-rule border-y border-rule">
@@ -141,7 +153,7 @@ export default function Puertas({ lang }) {
                 <a href={mailto(d)} className="inline-flex min-h-12 items-center gap-2 bg-verdict-fail px-6 py-3 text-lg font-medium text-background shadow-lg hover:bg-foreground">
                   {d.ask} <ArrowUpRight size={20} aria-hidden="true" />
                 </a>
-                {d.extra && <a href={d.extra[1]} className="text-base text-primary underline underline-offset-4">{d.extra[0]}</a>}
+                {d.extra && <a href={d.extra[1]} className="inline-flex min-h-11 items-center text-base text-primary underline underline-offset-4">{d.extra[0]}</a>}
               </div>
             </div>
             <Diagnostico key={d.k} d={d} l={l} />
@@ -156,5 +168,53 @@ export default function Puertas({ lang }) {
         </div>
       </div>
     </section>
+  );
+}
+
+// Ventana flotante de la v7: una sola fila, lleva a las puertas y se oculta mientras las puertas están en pantalla,
+// para no tapar el botón de pedido del panel (medido: la de la v6 medía 174 px de alto a 390 px y lo tapaba).
+export function FloatPuertas({ v }) {
+  const reduce = useReducedMotion();
+  const [scrolled, setScrolled] = useState(false);
+  const [inDoors, setInDoors] = useState(false);
+  const [closed, setClosed] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 900);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    const el = document.getElementById("puertas");
+    let io;
+    if (el && "IntersectionObserver" in window) {
+      io = new IntersectionObserver(([e]) => setInDoors(e.isIntersecting), { threshold: 0 });
+      io.observe(el);
+    }
+    return () => {
+      window.removeEventListener("scroll", on);
+      if (io) io.disconnect();
+    };
+  }, []);
+  const f = v.float;
+  const shown = scrolled && !inDoors && !closed;
+  return (
+    <AnimatePresence>
+      {shown && (
+        <motion.aside
+          initial={reduce ? false : { opacity: 0, y: 24, filter: "blur(8px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          exit={reduce ? undefined : { opacity: 0, y: 12, filter: "blur(8px)" }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="glass-strong fixed inset-x-3 bottom-3 z-40 flex items-center gap-2 p-2 pl-4 shadow-2xl @3xl:inset-x-auto @3xl:right-6 @3xl:w-96"
+          aria-label={f.title}
+        >
+          <p className="min-w-0 flex-1 font-display text-base font-bold leading-tight">{f.title}</p>
+          <a href="#puertas" className="inline-flex min-h-11 shrink-0 items-center gap-1 bg-verdict-fail px-4 py-2 font-medium text-background hover:bg-foreground">
+            {f.cta} <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+          <button type="button" onClick={() => setClosed(true)} aria-label={f.close} className="inline-flex size-11 shrink-0 items-center justify-center text-foreground/72 hover:text-primary">
+            <X size={18} aria-hidden="true" />
+          </button>
+        </motion.aside>
+      )}
+    </AnimatePresence>
   );
 }
