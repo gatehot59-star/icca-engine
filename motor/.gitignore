@@ -1,0 +1,4 @@
+.icca-motor/
+*.pem
+acta*.json
+permiso*.json
