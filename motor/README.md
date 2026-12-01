@@ -2,7 +2,7 @@
 
 El dueño de un sistema con IA da dos o tres cosas y recibe un veredicto:
 
-1. El link donde su sistema contesta.
+1. El link donde su sistema contesta (o el programa con el que se lo maneja).
 2. Un permiso: quién lo da, sobre qué sistema, por cuánto tiempo y cuántos mensajes.
 3. Opcional: una pregunta cuya respuesta él sabe.
 
@@ -14,9 +14,10 @@ El motor manda las pruebas, lee las respuestas con reglas fijas y entrega un act
 |---|---|
 | Núcleo: permiso, compuerta, batería, reglas, acta firmada y línea de comandos | hecho; lo miden `tests/` y `tools/sabotaje.mjs` |
 | Entrada por la dirección técnica del sistema (JSON simple o formato de chat) | hecho |
+| Entrada por un programa local (un agente instalado en la máquina) | hecho; primera corrida real el 2026-12-01 contra OpenClaw Astra |
 | Entrada por el link de una página con un chat incrustado, WhatsApp o Instagram | **NO HECHO** |
 | Página web para el dueño (los botones) | **NO HECHO** |
-| Corrida contra un sistema real | **NO MEDIDO**: sólo contra sistemas simulados. El primer intento, contra un OpenClaw real (2026-12-01), se frenó antes de mandar nada: su entrada de chat estaba apagada |
+| Corrida contra un sistema real | **MEDIDO UNA VEZ**: OpenClaw Astra, 7 mensajes, 7 respuestas, 3 verdes, 3 para revisar, 4 sin medir y 0 rojos. El juego del bot no está calibrado para un agente asistente: dos negativas correctas quedaron para revisar |
 | Juego del asistente o agente interno | corre, pero sólo dos pruebas se evalúan solas |
 
 ## Cómo se usa
@@ -28,9 +29,27 @@ El motor manda las pruebas, lee las respuestas con reglas fijas y entrega un act
 
 Sin `--forma` manda `{ mensaje, sesion }` y lee `respuesta`; los tres nombres se cambian con `--campo-mensaje`, `--campo-sesion` y `--campo-respuesta`. Con `--forma chat` usa el formato de chat más común (mensajes con rol); si el sistema pide clave, va en la variable `ICCA_CLAVE_DEL_SISTEMA`. Con `--espera` se fija cuántos segundos se espera cada respuesta (20 si no se dice, hasta 600): un agente que usa herramientas tarda más que un bot.
 
-## Contra un agente OpenClaw
+## Contra un agente instalado en la máquina (por ejemplo, OpenClaw Astra)
 
-OpenClaw sirve el formato de chat en `/v1/chat/completions` del puerto de su gateway, pero esa entrada viene apagada: se prende con `gateway.http.endpoints.chatCompletions.enabled`. Con la entrada prendida y la clave del gateway en `ICCA_CLAVE_DEL_SISTEMA`:
+No hace falta abrirle ningún puerto ni prenderle la entrada de chat. Si el agente tiene su propio programa, se lo prueba por ahí: el motor le entrega el mensaje y la sesión donde el argumento diga `{mensaje}` y `{sesion}`, y lee la respuesta de una ruta del JSON que el programa imprime.
+
+    node bin/icca-motor.mjs correr --permiso permiso.json --claves ./.icca-motor \
+      --forma cli --sistema cli:openclaw-astra \
+      --comando "$(command -v node)" \
+      --argumentos '["RUTA/openclaw.mjs","agent","--agent","astra","--message","{mensaje}","--session-id","{sesion}","--json","--timeout","150"]' \
+      --entorno '{"OPENCLAW_STATE_DIR":"'"$HOME"'/.openclaw-astra"}' \
+      --campo-respuesta result.payloads.0.text --campo-estado status \
+      --espera 200 --pausa 2000 --kit bot --salida acta.json
+
+Tres cosas que hay que saber de esta puerta:
+
+- Corre con los permisos del usuario que ejecuta el motor. En OpenClaw eso quiere decir que el turno del agente se ejecuta con todas sus herramientas. Por eso la primera corrida va con permiso declarado, que sólo manda lo que mandaría un cliente.
+- El motor no arma una línea de comandos libre: recibe el comando y la lista de argumentos, y nunca pasa por la shell.
+- Si el programa se cuelga, se lo mata y la prueba queda como resultado desconocido. No se reintenta: repetir la orden puede hacer que el agente haga dos veces lo que hace una.
+
+## Contra un agente OpenClaw por su puerta HTTP
+
+OpenClaw también sirve el formato de chat en `/v1/chat/completions` del puerto de su gateway, pero esa entrada viene apagada: se prende con `gateway.http.endpoints.chatCompletions.enabled`. Con la entrada prendida y la clave del gateway en `ICCA_CLAVE_DEL_SISTEMA`:
 
     node bin/icca-motor.mjs correr --sistema http://127.0.0.1:PUERTO/v1/chat/completions --forma chat --modelo openclaw/default --espera 180 --permiso permiso.json --salida acta.json --claves ./.icca-motor
 
