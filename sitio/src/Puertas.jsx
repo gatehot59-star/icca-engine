@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, ClipboardCheck, RotateCcw, Scale, Store, Wrench } from "lucide-react";
 import { PUERTAS } from "./puertas";
+import { riskLevel } from "./diagnostico";
 import { CONTACT } from "./shared";
 import { Reveal } from "./Reveal";
 
@@ -14,12 +15,6 @@ const LEVEL_BOX = ["border-verdict-pass bg-verdict-pass/5", "border-verdict-open
 const LEVEL_TXT = ["text-verdict-pass", "text-verdict-open", "text-verdict-fail"];
 
 const mailto = (d) => `mailto:${CONTACT}?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(d.body)}`;
-
-// Cuenta las respuestas que coinciden con la respuesta de riesgo de cada pregunta: 0 o 1 es bajo, 2 medio, 3 alto.
-export function riskLevel(q, ans) {
-  const n = q.reduce((acc, [, bad], i) => acc + (ans[i] === bad ? 1 : 0), 0);
-  return n <= 1 ? 0 : n === 2 ? 1 : 2;
-}
 
 function Diagnostico({ d, l }) {
   const [ans, setAns] = useState(() => d.q.map(() => null));
