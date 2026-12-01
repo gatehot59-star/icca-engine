@@ -73,6 +73,8 @@ function Toasts({ v }) {
   );
 }
 
+// v7: el botón principal lleva a las puertas (href), y el enlace a la calculadora sólo se muestra si v.cta3 existe.
+// En celular la portada es más compacta para que el botón entre en la primera pantalla (medido: quedaba en 792-844 px de 844).
 export function Hero({ t, v, lang, mail }) {
   const reduce = useReducedMotion();
   return (
@@ -82,11 +84,11 @@ export function Hero({ t, v, lang, mail }) {
         <i style={{ right: "4%", top: "20%", width: "30rem", height: "30rem", background: "var(--color-verdict-fail)", animationDelay: "-7s", animationDuration: "26s" }} />
         <i style={{ left: "40%", top: "55%", width: "26rem", height: "26rem", background: "var(--color-band)", animationDelay: "-13s" }} />
       </div>
-      <div className="relative z-10 mx-auto grid max-w-7xl gap-14 px-4 pb-16 pt-14 @3xl:px-6 @5xl:grid-cols-[1.12fr_1fr] @5xl:items-center @5xl:pb-24 @5xl:pt-24">
+      <div className="relative z-10 mx-auto grid max-w-7xl gap-14 px-4 pb-14 pt-8 @3xl:px-6 @3xl:pb-16 @3xl:pt-14 @5xl:grid-cols-[1.12fr_1fr] @5xl:items-center @5xl:pb-24 @5xl:pt-24">
         <div>
           <motion.h1
             initial={reduce ? false : { opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display text-5xl font-bold leading-[1.02] tracking-tight @3xl:text-7xl"
+            className="font-display text-4xl font-bold leading-[1.05] tracking-tight @md:text-5xl @md:leading-[1.02] @3xl:text-7xl"
           >
             {v.h1[0]}
             <br />
@@ -94,23 +96,23 @@ export function Hero({ t, v, lang, mail }) {
           </motion.h1>
           <motion.p
             initial={reduce ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.3 }}
-            className="mt-8 max-w-2xl text-xl text-foreground/80"
+            className="mt-5 max-w-2xl text-lg text-foreground/80 @3xl:mt-8 @3xl:text-xl"
           >
             {v.sub}
           </motion.p>
           <motion.div
             initial={reduce ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.45 }}
-            className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4"
+            className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 @3xl:mt-10 @3xl:gap-y-4"
           >
             <a href={mail} className="inline-flex min-h-12 items-center gap-2 bg-verdict-fail px-6 py-3 text-lg font-medium text-background shadow-lg hover:bg-foreground">
-              {v.cta} <ArrowUpRight size={20} />
+              {v.cta} <ArrowDown size={20} />
             </a>
             <a href="#costo" className="inline-flex min-h-12 items-center gap-2 text-lg underline underline-offset-4 hover:text-primary">
               {v.cta2} <ArrowDown size={18} />
             </a>
           </motion.div>
           <p className="mt-3 text-base text-foreground/72">{v.ctaNote}</p>
-          <a href="#tucifra" className="mt-2 inline-block text-base text-primary underline underline-offset-4">{v.cta3}</a>
+          {v.cta3 && <a href="#tucifra" className="mt-2 inline-block text-base text-primary underline underline-offset-4">{v.cta3}</a>}
         </div>
 
         <motion.div initial={reduce ? false : { opacity: 0, y: 36 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.35, ease: [0.22, 1, 0.36, 1] }} className="relative pt-2">
@@ -141,15 +143,23 @@ export function Hero({ t, v, lang, mail }) {
   );
 }
 
+// v7: cada cifra puede llevar un quinto campo con el enlace a su fuente; con tres cifras la grilla usa tres columnas.
 export function Stats({ v, lang }) {
+  const cols = v.stats.length === 3 ? "@3xl:grid-cols-3" : "@3xl:grid-cols-2 @5xl:grid-cols-4";
   return (
     <section className="border-y border-rule bg-sheet" aria-label={v.live}>
-      <div className="mx-auto grid max-w-7xl gap-px bg-rule @3xl:grid-cols-2 @5xl:grid-cols-4">
-        {v.stats.map(([n, pre, what, src], i) => (
+      <div className={`mx-auto grid max-w-7xl gap-px bg-rule ${cols}`}>
+        {v.stats.map(([n, pre, what, src, url], i) => (
           <Reveal key={what} delay={i * 0.08} y={16} className="bg-sheet p-6 @3xl:p-8">
             <p className="font-display text-4xl font-bold text-verdict-fail @3xl:text-5xl"><CountUp to={n} lang={lang} prefix={pre} /></p>
             <p className="mt-2 text-base">{what}</p>
-            <p className="mt-1 font-mono text-sm text-foreground/72">{src}</p>
+            {url ? (
+              <a href={url} target="_blank" rel="noreferrer" className="mt-1 inline-block font-mono text-sm text-foreground/72 underline underline-offset-4 hover:text-primary">
+                {src}<ArrowUpRight size={14} className="ml-1 inline align-baseline" aria-hidden="true" />
+              </a>
+            ) : (
+              <p className="mt-1 font-mono text-sm text-foreground/72">{src}</p>
+            )}
           </Reveal>
         ))}
       </div>

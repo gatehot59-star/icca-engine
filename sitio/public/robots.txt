@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://icca-engine.com/sitemap.xml
