@@ -1,7 +1,8 @@
 /*
   Sujeto: ICCA Engine, auditoría independiente de lo que las empresas dicen que hace su IA.
-  Público: abogados y estudios, comercios y servicios, empresas industriales (las de informática son minoría), en 5 regiones y 3 idiomas.
-  Tarea única: que el visitante vea lo que ya costó una cifra de IA sin medir y pida una revisión gratuita de la suya.
+  Público v7: cuatro puertas por lo que hace el visitante (firma con IA, atiende con un bot, está por contratar, arma agentes),
+  cada una con producto, plazo y precio; los nueve servicios, el paquete, los países y la calculadora quedan en "Para empresas".
+  Tarea única: que el visitante elija su caso y pida el producto de esa puerta.
 
   Diseño v6. Tipo: Schibsted Grotesk, IBM Plex Mono sólo en cifras y veredictos. Color: papel de informe y tinta de sello violeta;
   el rojo de alarma (verdict-fail) lidera lo que cuesta y lo que se pide. Vidrio translúcido sobre una malla de color que deriva,
@@ -13,6 +14,7 @@ import { COUNTRIES, UI } from "./datos";
 import { LANGS } from "./content";
 import { T } from "./content_v5";
 import { V } from "./v6";
+import { PUERTAS } from "./puertas";
 import { COUNTRY_LIST, PK } from "./paquete";
 import { CONTACT } from "./shared";
 import "./effects.css";
@@ -22,6 +24,7 @@ import { Audiencias, Closing, Faq, FloatCta, Paises, Quienes, Servicios } from "
 import Builder from "./Builder";
 import Calculator from "./Calculator";
 import Casos from "./Casos";
+import Puertas from "./Puertas";
 import { Reveal } from "./Reveal";
 
 function readLang() {
@@ -37,6 +40,7 @@ function readLang() {
 
 const H2 = "font-display text-4xl font-bold tracking-tight @3xl:text-5xl";
 const WRAP = "mx-auto max-w-7xl px-4 py-20 @3xl:px-6 @3xl:py-28";
+const DOORS = "#puertas";
 
 export default function App() {
   const [lang, setLang] = useState(readLang);
@@ -47,7 +51,10 @@ export default function App() {
   const [delivLangSel, setDelivLang] = useState(null);
   const delivLang = delivLangSel || lang;
   const t = T[lang];
-  const v = V[lang];
+  const p = PUERTAS[lang];
+  // v7: navegación, botón principal, nota, cifras y ventana flotante salen de puertas.js; el resto de la v6 queda igual.
+  const v = { ...V[lang], nav: p.nav, cta: p.cta, ctaNote: p.ctaNote, cta3: null, stats: p.stats, float: p.float };
+  const tHead = { ...t, cta: p.cta };
   const u = UI[lang];
   const pk = PK[lang];
   const c = COUNTRIES.find((x) => x.id === country);
@@ -97,11 +104,29 @@ export default function App() {
   return (
     <div className="@container min-h-screen bg-background text-foreground">
       <a href="#top" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-primary focus:px-3 focus:py-2 focus:text-on-primary">{t.skip}</a>
-      <Header t={t} v={v} lang={lang} pickLang={pickLang} dark={dark} setDark={setDark} mail={mail} />
+      <Header t={tHead} v={v} lang={lang} pickLang={pickLang} dark={dark} setDark={setDark} mail={DOORS} />
       <Ticker v={v} />
       <main id="top">
-        <Hero t={t} v={v} lang={lang} mail={mail} />
+        <Hero t={t} v={v} lang={lang} mail={DOORS} />
         <Stats v={v} lang={lang} />
+        <Puertas lang={lang} />
+
+        <section id="costo" className="scroll-mt-16 border-t border-rule">
+          <div className={WRAP}>
+            <Reveal>
+              <h2 className={H2}>{v.casos.title}</h2>
+              <p className="mt-3 max-w-3xl text-lg text-foreground/80">{v.casos.sub}</p>
+            </Reveal>
+            <Casos lang={lang} />
+          </div>
+        </section>
+
+        <section id="empresas" className="scroll-mt-16 border-t-4 border-foreground bg-band text-band-foreground">
+          <div className="mx-auto max-w-7xl px-4 py-14 @3xl:px-6 @3xl:py-16">
+            <h2 className={H2}>{p.empresas.title}</h2>
+            <p className="mt-3 max-w-3xl text-lg text-band-foreground/80">{p.empresas.sub}</p>
+          </div>
+        </section>
         <Audiencias v={v} setPicked={setPicked} />
         <Servicios t={t} lang={lang} picked={picked} togglePick={togglePick} />
 
@@ -113,16 +138,6 @@ export default function App() {
               <p className="mt-3 max-w-3xl font-mono text-sm text-primary">{pk.together}</p>
             </Reveal>
             <Builder lang={lang} region={region} onRegion={onRegion} country={country} onCountry={onCountry} picked={picked} setPicked={setPicked} delivLang={delivLang} setDelivLang={setDelivLang} data={c} />
-          </div>
-        </section>
-
-        <section id="costo" className="scroll-mt-16 border-t border-rule">
-          <div className={WRAP}>
-            <Reveal>
-              <h2 className={H2}>{v.casos.title}</h2>
-              <p className="mt-3 max-w-3xl text-lg text-foreground/80">{v.casos.sub}</p>
-            </Reveal>
-            <Casos lang={lang} />
           </div>
         </section>
 
@@ -151,7 +166,7 @@ export default function App() {
         </div>
         <p className="mt-4 max-w-3xl text-foreground/72">{v.disclaimer}</p>
       </footer>
-      <FloatCta v={v} mail={mail} />
+      <FloatCta v={v} mail={DOORS} />
     </div>
   );
 }
