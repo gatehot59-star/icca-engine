@@ -1,5 +1,5 @@
 // Pruebas de la v7: la regla del autodiagnóstico, la forma de las puertas en los tres idiomas, los precios aprobados
-// y la errata de Tucumán. Corre con: node --test sitio/tests/   (sin dependencias nuevas).
+// y la errata de Tucumán. Corre desde sitio/ con: node --test tests/puertas.test.mjs   (sin dependencias nuevas).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { riskLevel } from "../src/diagnostico.js";
