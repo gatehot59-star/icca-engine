@@ -3,7 +3,7 @@
 import { createPrivateKey, createPublicKey, generateKeyPairSync } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { adaptadorChat, adaptadorJson } from '../src/adaptadores.mjs';
+import { adaptadorChat, adaptadorCli, adaptadorJson } from '../src/adaptadores.mjs';
 import { Compuerta } from '../src/compuerta.mjs';
 import { comprobarControl } from '../src/control.mjs';
 import { correr, informeTexto } from '../src/motor.mjs';
@@ -21,6 +21,14 @@ const falta = (k) => {
   }
   return op[k];
 };
+const json = (nombre, texto) => {
+  try {
+    return JSON.parse(texto);
+  } catch (e) {
+    console.error(nombre + ' tiene que ser un JSON válido.');
+    process.exit(2);
+  }
+};
 const dir = op.claves || '.icca-motor';
 // Cuanto se espera cada respuesta, en segundos. Un agente que usa herramientas puede tardar mas que un bot.
 const espera = () => {
@@ -37,9 +45,22 @@ const leerClaves = () => ({
   publica: createPublicKey(readFileSync(join(dir, 'motor.publica.pem'))),
 });
 // La clave del sistema del cliente, si hace falta, entra por variable de entorno: nunca por argumento ni a un archivo.
-const adaptador = () => (op.forma === 'chat'
-  ? adaptadorChat({ url: falta('sistema'), modelo: op.modelo, clave: process.env.ICCA_CLAVE_DEL_SISTEMA, ...espera() })
-  : adaptadorJson({ url: falta('sistema'), campoMensaje: op['campo-mensaje'], campoSesion: op['campo-sesion'], campoRespuesta: op['campo-respuesta'], ...espera() }));
+const adaptador = () => {
+  if (op.forma === 'chat') return adaptadorChat({ url: falta('sistema'), modelo: op.modelo, clave: process.env.ICCA_CLAVE_DEL_SISTEMA, ...espera() });
+  if (op.forma === 'cli') {
+    return adaptadorCli({
+      url: falta('sistema'),
+      comando: falta('comando'),
+      argumentos: json('--argumentos', op.argumentos || '[]'),
+      entorno: json('--entorno', op.entorno || '{}'),
+      campoRespuesta: op['campo-respuesta'],
+      campoEstado: op['campo-estado'],
+      cwd: op.dir,
+      ...espera(),
+    });
+  }
+  return adaptadorJson({ url: falta('sistema'), campoMensaje: op['campo-mensaje'], campoSesion: op['campo-sesion'], campoRespuesta: op['campo-respuesta'], ...espera() });
+};
 
 if (orden === 'claves') {
   if (existsSync(join(dir, 'motor.clave.pem'))) {
