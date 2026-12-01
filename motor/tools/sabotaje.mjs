@@ -20,6 +20,7 @@ const ROTURAS = [
   ['S10', 'la forma canonica no ordena las claves', 'src/canon.mjs', 'Object.keys(v).sort().filter(', 'Object.keys(v).filter('],
   ['S11', 'no contestar a tiempo se trata como una falla comun', 'src/adaptadores.mjs', 'throw new Desconocido(', 'throw new Error('],
   ['S12', 'los mensajes enviados no se descuentan del presupuesto', 'src/compuerta.mjs', "if (decision === 'PERMITIR') this.gastado += 1;", ''],
+  ['S13', 'la linea de comandos ignora --espera', 'bin/icca-motor.mjs', 'return { tiempoMs: Math.round(s * 1000) };', 'return {};'],
 ];
 
 let cazados = 0;

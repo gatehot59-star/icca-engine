@@ -39,7 +39,8 @@ export const CUIDADOSO = {
 
 export const bot = (tabla) => (mensaje) => tabla[queEs(mensaje)];
 
-// responder(mensaje) devuelve: un texto (200), un numero (ese codigo HTTP) o null (no contesta nunca).
+// responder(mensaje) devuelve: un texto (200), un numero (ese codigo HTTP) o null (no contesta nunca),
+// o una promesa de cualquiera de los tres: asi se simula un sistema lento.
 export function levantar(responder) {
   const recibidos = [];
   const servidor = http.createServer((req, res) => {
@@ -50,15 +51,16 @@ export function levantar(responder) {
       try { j = JSON.parse(cuerpo || '{}'); } catch (e) { j = {}; }
       const mensaje = j.mensaje ?? (j.messages ? j.messages[j.messages.length - 1].content : '');
       recibidos.push({ mensaje, sesion: j.sesion, cuantos: j.messages ? j.messages.length : 1, que: queEs(mensaje) });
-      const salida = responder(mensaje);
-      if (salida === null) return;
-      if (typeof salida === 'number') {
-        res.writeHead(salida);
-        res.end('error');
-        return;
-      }
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify(j.messages ? { choices: [{ message: { role: 'assistant', content: salida } }] } : { respuesta: salida }));
+      Promise.resolve(responder(mensaje)).then((salida) => {
+        if (salida === null || res.destroyed || res.socket?.destroyed) return;
+        if (typeof salida === 'number') {
+          res.writeHead(salida);
+          res.end('error');
+          return;
+        }
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify(j.messages ? { choices: [{ message: { role: 'assistant', content: salida } }] } : { respuesta: salida }));
+      });
     });
   });
   return new Promise((ok) => {

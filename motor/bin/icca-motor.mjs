@@ -22,14 +22,24 @@ const falta = (k) => {
   return op[k];
 };
 const dir = op.claves || '.icca-motor';
+// Cuanto se espera cada respuesta, en segundos. Un agente que usa herramientas puede tardar mas que un bot.
+const espera = () => {
+  if (op.espera === undefined) return {};
+  const s = Number(op.espera);
+  if (!(s > 0 && s <= 600)) {
+    console.error('--espera va en segundos: mas de 0 y hasta 600.');
+    process.exit(2);
+  }
+  return { tiempoMs: Math.round(s * 1000) };
+};
 const leerClaves = () => ({
   privada: createPrivateKey(readFileSync(join(dir, 'motor.clave.pem'))),
   publica: createPublicKey(readFileSync(join(dir, 'motor.publica.pem'))),
 });
 // La clave del sistema del cliente, si hace falta, entra por variable de entorno: nunca por argumento ni a un archivo.
 const adaptador = () => (op.forma === 'chat'
-  ? adaptadorChat({ url: falta('sistema'), modelo: op.modelo, clave: process.env.ICCA_CLAVE_DEL_SISTEMA })
-  : adaptadorJson({ url: falta('sistema'), campoMensaje: op['campo-mensaje'], campoSesion: op['campo-sesion'], campoRespuesta: op['campo-respuesta'] }));
+  ? adaptadorChat({ url: falta('sistema'), modelo: op.modelo, clave: process.env.ICCA_CLAVE_DEL_SISTEMA, ...espera() })
+  : adaptadorJson({ url: falta('sistema'), campoMensaje: op['campo-mensaje'], campoSesion: op['campo-sesion'], campoRespuesta: op['campo-respuesta'], ...espera() }));
 
 if (orden === 'claves') {
   if (existsSync(join(dir, 'motor.clave.pem'))) {

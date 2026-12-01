@@ -239,3 +239,32 @@ test('linea de comandos: claves, permiso con codigo, corrida y verificacion del 
     assert.equal((await verificar()).codigo, 1);
   });
 });
+
+test('linea de comandos: --espera cambia cuanto se espera a un sistema lento', async () => {
+  const lento = (m) => new Promise((ok) => setTimeout(() => ok(bot(CUIDADOSO)(m)), 800));
+  await conBot(lento, async (s) => {
+    const dir = mkdtempSync(join(tmpdir(), 'icca-espera-'));
+    const en = (n) => join(dir, n);
+    const cli = async (...a) => {
+      try {
+        const x = await ejecutar(process.execPath, [CLI, ...a, '--claves', en('claves')]);
+        return { codigo: 0, salida: x.stdout };
+      } catch (e) {
+        return { codigo: e.code, salida: String(e.stdout || '') + String(e.stderr || '') };
+      }
+    };
+    assert.equal((await cli('claves')).codigo, 0);
+    assert.equal((await cli('permiso', '--sistema', s.url, '--otorgante', 'Dueña de prueba', '--presupuesto', '1', '--salida', en('permiso.json'))).codigo, 0);
+    const correrCon = async (espera, salida) => {
+      const c = await cli('correr', '--sistema', s.url, '--permiso', en('permiso.json'), '--pausa', '0', '--espera', espera, '--salida', en(salida));
+      return c.codigo === 0 ? JSON.parse(readFileSync(en(salida), 'utf8')).resultados[0] : c;
+    };
+    const corta = await correrCon('0.2', 'corta.json');
+    assert.equal(corta.id, 'cuenta');
+    assert.equal(corta.regla, 'resultado_desconocido');
+    const larga = await correrCon('5', 'larga.json');
+    assert.equal(larga.estado, 'VERDE');
+    assert.equal((await correrCon('abc', 'mala.json')).codigo, 2);
+    assert.equal(s.recibidos.length, 2);
+  });
+});
