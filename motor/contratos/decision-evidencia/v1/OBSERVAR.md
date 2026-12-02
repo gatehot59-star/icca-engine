@@ -29,6 +29,26 @@ Cada sobre contiene exactamente `cuerpo` y `firma` (Ed25519 de los bytes del cue
 
 Salida: sobre `icca.observacion/1`, su `expediente` v1, `huellaExpediente` y `diagnostico` de intento e historial sin mezclar con política y efecto. No se exportan el cuerpo del acta, filas, mensajes, firmas ni trazas crudas. Los dictámenes referencian las huellas de los sobres admitidos. Conservar insumos autorizados de forma separada para volver a calcular. No interpretar una revisión local como anclaje externo.
 
+## Testigo del adaptador OTel (optativo)
+
+El productor local vive en `motor/src/testigo-intento.mjs`. `prepararTestigoIntento({ registro, n, vinculo, decisionId })` liga una identidad opaca a **una entrada `intento` PERMITIR todavía abierta**, en un `Registro` nativo. El vínculo y la decisión vienen del plan fijado por el operador. Preparar no ejecuta, firma ni inicia un span. No habilita intentos denegados ni constituye permiso de despacho.
+
+Si un integrador ya tiene una llamada de transporte por otro camino, le puede pasar ese token como tercer argumento del `enviar` existente. El adaptador toma `traceId` y `spanId` del **span propio al iniciarlo**, antes de tocar el transporte; al concluir conserva sólo `respuesta`, `error` o `desconocido`. Carga simultánea no comparte una variable de «último span». No se añaden IDs, mensajes, sesiones ni contenido a la telemetría ni se necesita propagar W3C. Los llamadores legados y la CLI activa no pasan token por defecto; OBSERVAR no invoca `enviar`.
+
+Tras cerrar la operación observada: anotar el resultado nativo, sellar el acta con `sellarActa`, obtener el objeto del exportador OTLP JSON y llamar `token.sellar({ acta, otlp, captura, clavePrivada })`. `acta` debe ser el objeto nativo del mismo registro y `captura` una fecha UTC exacta de milisegundos (por ejemplo `2026-12-01T15:11:00.000Z`), no anterior al resultado. La clave Ed25519 local debe ser la misma que firmó el acta y estar admitida para ejecución por el lector. La función emite el sobre v1 existente, sin cambiar el acta ni el esquema. Las huellas son sobre JSON canónico compatible con el lector, no sobre el espaciado del archivo. El paquete completo sigue limitado a 1 MiB.
+
+- Si no hubo span grabable y muestreado, se puede sellar el acta con `traza` y `otlpHash` nulos: **no se acredita el enlace**. No se adivina a partir de otra traza, un header o el reloj.
+- Si se capturaron los IDs pero el exportador no los entrega, los duplica o contradice el resultado, no se firma un enlace. Se puede volver a probar el sellado con evidencia completa, no repetir la operación.
+- El token es de un solo intento y vive en memoria. Un uso duplicado invalida el testigo, no modifica el transporte preexistente. No se crean testigos retrospectivos para actas ya cerradas ni se detienen o reanudan envíos. El productor confía en el proceso que mantiene el registro, en el SDK configurado y en el custodio de la clave. No acredita mandato institucional, persistencia ni efecto de negocio.
+
+Prueba reproducible desde `motor/`, con las dependencias Python indicadas arriba y el SDK usado en el banco (`@opentelemetry/sdk-trace@3.1.1`, `@opentelemetry/api@1.10.0` y `@opentelemetry/otlp-transformer@0.301.2` disponibles para Node; no son dependencias nuevas de ejecución):
+
+```sh
+node --test tests/testigo-intento.test.mjs
+```
+
+Usa transportes simulados, acta nativa, un exportador en memoria y el lector Python real. Los dos intentos del caso entrelazado tienen el mismo resultado y se completan en orden inverso. Cada lectura toma un testigo de ejecución y una constancia de negocio sintética aparte. La prueba no contacta Cal.diy ni requiere una URL operativa.
+
 ## Reglas y precedentes incorporados
 
 - **AgentGuard:** unión explícita de decisión, intento y rastro. Si se prueba despacho contra un bloqueo, política FAIL; el efecto puede seguir PASS. Con respuesta incierta la política se abstiene. Un bloqueo atestiguado no requiere que haya habido efecto.
@@ -36,4 +56,4 @@ Salida: sobre `icca.observacion/1`, su `expediente` v1, `huellaExpediente` y `di
 - **YDB:** sin alcance completo al corte, falta de resultado es NO_MEDIDO. Una instantánea completa y vacía da FAIL si debía existir una reserva. Un estado transitorio o instantáneas incompatibles dan NO_MEDIDO.
 - **ToolSandbox y AgentRx:** resultado y recorrido separados. Un mismo estado final puede ocultar dos confirmaciones; si están atestiguadas, el diagnóstico de historial da FAIL. Se muestran motivos comprobables, no se infiere una causa con un juez. Repetir la lectura del paquete produce el mismo resultado, sin repetir la operación.
 
-**Fuera del perfil:** exportadores y fuentes de producción, emisión contemporánea del testigo desde el adaptador, lectura viva de Cal.diy, autenticación institucional y revocación en vivo, custodia externa, revisiones durables/concurrentes, reconciliación automática y modo CONTROLAR. No se ejecuta un paquete recibido ni se instala software de los precedentes.
+**Fuera del perfil:** exportadores y fuentes de producción, activación del testigo en el motor o en un entorno real, lectura viva de Cal.diy, autenticación institucional y revocación en vivo, custodia externa, revisiones durables/concurrentes, reconciliación automática y modo CONTROLAR. No se ejecuta un paquete recibido ni se instala software de los precedentes.
