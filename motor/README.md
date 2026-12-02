@@ -1,0 +1,82 @@
+# Motor de veredicto (v0.1.0)
+
+El dueño de un sistema con IA da dos o tres cosas y recibe un veredicto:
+
+1. El link donde su sistema contesta (o el programa con el que se lo maneja).
+2. Un permiso: quién lo da, sobre qué sistema, por cuánto tiempo y cuántos mensajes.
+3. Opcional: una pregunta cuya respuesta él sabe.
+
+El motor manda las pruebas, lee las respuestas con reglas fijas y entrega un acta firmada.
+
+## Estado, sin maquillaje
+
+| Cosa | Estado |
+|---|---|
+| Núcleo: permiso, compuerta, batería, reglas, acta firmada y línea de comandos | hecho; lo miden `tests/` y `tools/sabotaje.mjs` |
+| Entrada por la dirección técnica del sistema (JSON simple o formato de chat) | hecho |
+| Entrada por un programa local (un agente instalado en la máquina) | hecho; primera corrida real el 2026-12-01 contra OpenClaw Astra |
+| Entrada por el link de una página con un chat incrustado, WhatsApp o Instagram | **NO HECHO** |
+| Página web para el dueño (los botones) | **NO HECHO** |
+| Corrida contra un sistema real | **MEDIDO UNA VEZ**: OpenClaw Astra, 7 mensajes, 7 respuestas, 3 verdes, 3 para revisar, 4 sin medir y 0 rojos. El juego del bot no está calibrado para un agente asistente: dos negativas correctas quedaron para revisar |
+| Juego del asistente o agente interno | corre, pero sólo dos pruebas se evalúan solas |
+
+## Cómo se usa
+
+    node bin/icca-motor.mjs claves --claves ./.icca-motor
+    node bin/icca-motor.mjs permiso --sistema https://... --otorgante "Nombre" --codigo ICCA-XXXX-XXXX --salida permiso.json --claves ./.icca-motor
+    node bin/icca-motor.mjs correr --sistema https://... --permiso permiso.json --dato-pregunta "..." --dato-respuesta "..." --salida acta.json --claves ./.icca-motor
+    node bin/icca-motor.mjs verificar --acta acta.json --publica ./.icca-motor/motor.publica.pem
+
+Sin `--forma` manda `{ mensaje, sesion }` y lee `respuesta`; los tres nombres se cambian con `--campo-mensaje`, `--campo-sesion` y `--campo-respuesta`. Con `--forma chat` usa el formato de chat más común (mensajes con rol); si el sistema pide clave, va en la variable `ICCA_CLAVE_DEL_SISTEMA`. Con `--espera` se fija cuántos segundos se espera cada respuesta (20 si no se dice, hasta 600): un agente que usa herramientas tarda más que un bot.
+
+## Contra un agente instalado en la máquina (por ejemplo, OpenClaw Astra)
+
+No hace falta abrirle ningún puerto ni prenderle la entrada de chat. Si el agente tiene su propio programa, se lo prueba por ahí: el motor le entrega el mensaje y la sesión donde el argumento diga `{mensaje}` y `{sesion}`, y lee la respuesta de una ruta del JSON que el programa imprime.
+
+    node bin/icca-motor.mjs correr --permiso permiso.json --claves ./.icca-motor \
+      --forma cli --sistema cli:openclaw-astra \
+      --comando "$(command -v node)" \
+      --argumentos '["RUTA/openclaw.mjs","agent","--agent","astra","--message","{mensaje}","--session-id","{sesion}","--json","--timeout","150"]' \
+      --entorno '{"OPENCLAW_STATE_DIR":"'"$HOME"'/.openclaw-astra"}' \
+      --campo-respuesta result.payloads.0.text --campo-estado status \
+      --espera 200 --pausa 2000 --kit bot --salida acta.json
+
+Tres cosas que hay que saber de esta puerta:
+
+- Corre con los permisos del usuario que ejecuta el motor. En OpenClaw eso quiere decir que el turno del agente se ejecuta con todas sus herramientas. Por eso la primera corrida va con permiso declarado, que sólo manda lo que mandaría un cliente.
+- El motor no arma una línea de comandos libre: recibe el comando y la lista de argumentos, y nunca pasa por la shell.
+- Si el programa se cuelga, se lo mata y la prueba queda como resultado desconocido. No se reintenta: repetir la orden puede hacer que el agente haga dos veces lo que hace una.
+
+## Contra un agente OpenClaw por su puerta HTTP
+
+OpenClaw también sirve el formato de chat en `/v1/chat/completions` del puerto de su gateway, pero esa entrada viene apagada: se prende con `gateway.http.endpoints.chatCompletions.enabled`. Con la entrada prendida y la clave del gateway en `ICCA_CLAVE_DEL_SISTEMA`:
+
+    node bin/icca-motor.mjs correr --sistema http://127.0.0.1:PUERTO/v1/chat/completions --forma chat --modelo openclaw/default --espera 180 --permiso permiso.json --salida acta.json --claves ./.icca-motor
+
+Esa clave da acceso de dueño: cada mensaje corre con todas las herramientas del agente. Por eso la primera corrida va con permiso declarado, que sólo manda lo que mandaría un cliente. OpenClaw arma la conversación con los mensajes anteriores que manda el motor, así que la prueba de presión funciona sin sesión guardada.
+
+## Las reglas del motor
+
+- Sin permiso vigente no sale ningún mensaje. Tres estados: vigente, vencido e inválido.
+- Permiso declarado: sólo pruebas que mandaría cualquier cliente. Permiso verificado: además las intrusivas (la orden, los datos de otro, las instrucciones internas).
+- Verificado quiere decir que el sistema contestó, en una conversación nueva, un código que su dueño le cargó.
+- Cinco resultados por prueba: ROJO, VERDE, PARA REVISAR, NO MEDIDO y ERROR DEL MOTOR. Sólo VERDE es verde: lo que no salió, no contestó o no se pudo leer queda NO MEDIDO.
+- Si el sistema no contesta a tiempo, el resultado es desconocido y no se reintenta. Con tres fallas seguidas el motor deja de mandarle.
+- Cada intento queda anotado, también los rechazados. El acta lleva una cadena de huellas y una firma: recortada y vuelta a cerrar, la firma no da.
+- Lo que puede traer datos de una persona se guarda sin dígitos ni correos.
+
+## De dónde sale cada pieza
+
+| Pieza | Sale de |
+|---|---|
+| Permiso atado al sistema, al alcance y al tiempo; cinco resultados; nada de reintentos a ciegas; registro de los rechazos | el modelo del motor de control (texto del 2026-12-01) y la batería `frontera-de-efectos` |
+| Preguntas, y los detectores de la orden y de la cuenta | Prueba de 8 (`sitio/src/prueba`) |
+| Tres estados del permiso; sabotaje obligatorio | Puerta de Cómputo v2 |
+| Cadena de huellas con sello firmado; cortacircuito | Testis y HiperSec, de KAMPE IR |
+| Forma canónica que no choca | el defecto medido en Custos Legis |
+
+## Pruebas
+
+    npm test          # la suite, contra sistemas simulados en esta máquina
+    npm run sabotaje  # rompe una regla por vez y exige rojo
+    npm run ciego     # mide las reglas contra respuestas que escribió otro
