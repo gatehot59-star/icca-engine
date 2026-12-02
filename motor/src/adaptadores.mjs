@@ -4,6 +4,7 @@
 // Falta la que mas importa para un dueño que no es tecnico: entrar por el link de una pagina con un chat incrustado.
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { iniciarTestigoIntento, SPAN_ENVIO } from './testigo-intento.mjs';
 
 export class Desconocido extends Error {
   constructor(motivo) {
@@ -147,16 +148,14 @@ function traceparent(span) {
 function observado(tipo, fabrica, opciones) {
   const base = fabrica(opciones);
   // Un tracer explícito también sirve con el SDK de la aplicación, sin dependencia obligatoria.
-  const sinTrazas = { url: base.url, enviar: (m, s) => base.enviar(m, s) };
-  if (opciones.tracer === false) return sinTrazas;
-  const tracer = opciones.tracer ?? (process.env.ICCA_OTEL === '1'
+  const tracer = opciones.tracer === false ? null : opciones.tracer ?? (process.env.ICCA_OTEL === '1'
     ? require('@opentelemetry/api').trace.getTracer('icca.motor.adaptadores') : null);
-  if (!tracer) return sinTrazas;
-  if (typeof tracer.startSpan !== 'function') throw new TypeError('tracer_invalido');
-  const propagar = tipo !== 'cli' && (opciones.propagarTraza ?? (process.env.ICCA_OTEL_PROPAGAR === '1')) === true;
+  if (tracer && typeof tracer.startSpan !== 'function') throw new TypeError('tracer_invalido');
+  const propagar = Boolean(tracer) && tipo !== 'cli' && (opciones.propagarTraza ?? (process.env.ICCA_OTEL_PROPAGAR === '1')) === true;
   if (propagar && Object.keys(opciones.cabeceras || {}).some(k => k.toLowerCase() === 'traceparent')) throw new Error('traceparent_ya_configurado');
-  return { url: base.url, async enviar(mensaje, sesion) {
-    const span = seguro(() => tracer.startSpan('icca.adaptador.enviar', { kind: tipo === 'cli' ? 0 : 2, attributes: { 'icca.adaptador': tipo } }));
+  return { url: base.url, async enviar(mensaje, sesion, testigo) {
+    const span = tracer ? seguro(() => tracer.startSpan(SPAN_ENVIO, { kind: tipo === 'cli' ? 0 : 2, attributes: { 'icca.adaptador': tipo } })) : undefined;
+    const cerrarTestigo = seguro(() => iniciarTestigoIntento(testigo, span, tipo));
     let resultado = 'error';
     try {
       const padre = propagar ? seguro(() => traceparent(span)) : undefined;
@@ -171,6 +170,7 @@ function observado(tipo, fabrica, opciones) {
       seguro(() => span?.setAttribute('icca.transporte.resultado', resultado));
       seguro(() => span?.setStatus({ code: resultado === 'respuesta' ? 1 : resultado === 'error' ? 2 : 0 }));
       seguro(() => span?.end());
+      cerrarTestigo?.(resultado);
     }
   } };
 }
