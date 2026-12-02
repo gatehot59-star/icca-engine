@@ -3,11 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Motor de veredicto de ICCA Engine: el dueño da el link de su sistema y un permiso; el motor lo prueba y entrega un acta firmada.",
+  "description": "Motor de veredicto de ICCA Engine: pruebas autorizadas y observación separada de evidencias de negocio.",
   "engines": { "node": ">=20" },
   "bin": { "icca-motor": "bin/icca-motor.mjs" },
   "scripts": {
     "test": "node --test tests/motor.test.mjs",
+    "observar": "python3 -I bin/observar.py",
+    "test:observar": "python3 -B tests/observar_test.py",
     "sabotaje": "node tools/sabotaje.mjs",
     "ciego": "node tools/medir_ciego.mjs"
   }
