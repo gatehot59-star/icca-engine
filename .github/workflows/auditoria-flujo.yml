@@ -1,0 +1,30 @@
+# Banco sintético de OBSERVAR; no despliega ni requiere datos o secretos de clientes.
+name: Auditoria de flujo
+on:
+  push:
+    branches: [titan/icca-flujo-auditable]
+    paths: [motor/bin/auditar_flujo.py, motor/tests/auditar_flujo_test.py, motor/requirements-auditoria-flujo.txt, .github/workflows/auditoria-flujo.yml]
+  pull_request:
+    paths: [motor/bin/auditar_flujo.py, motor/tests/auditar_flujo_test.py, motor/requirements-auditoria-flujo.txt, .github/workflows/auditoria-flujo.yml]
+permissions:
+  contents: read
+jobs:
+  ensayo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: motor
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12.14'
+      - name: Dependencias fijadas y banco con datos ficticios
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --require-hashes --no-deps -r requirements-auditoria-flujo.txt
+          python -B tests/auditar_flujo_test.py
