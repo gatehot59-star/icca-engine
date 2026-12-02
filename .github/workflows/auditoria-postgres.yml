@@ -1,0 +1,32 @@
+# Prueba de exportación local con PostgreSQL efímero. No toca una base del cliente.
+name: Auditoria PostgreSQL
+on:
+  push:
+    branches: [titan/icca-fuentes-postgres]
+    paths: [.github/workflows/auditoria-postgres.yml, 'motor/**']
+  pull_request:
+    paths: [.github/workflows/auditoria-postgres.yml, 'motor/**']
+permissions:
+  contents: read
+jobs:
+  postgres-local:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    defaults:
+      run:
+        working-directory: motor
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12.14'
+      - name: Instalar ruedas verificadas y ejecutar las pruebas sin red del conector
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --require-hashes --no-deps -r requirements-auditoria-postgres.txt
+          python -B tests/fuente_postgres_test.py
+          python -B tests/auditar_flujo_test.py
+          python -B tests/observar_test.py
