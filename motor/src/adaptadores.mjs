@@ -116,7 +116,7 @@ function ejecutar(comando, argv, { entorno, cwd, tiempoMs }) {
     }, tiempoMs);
     p.stdout.on('data', (c) => { salida += c; });
     p.stderr.on('data', () => {});
-    p.on('error', () => fin({ codigo: null, vencido: false, salida: '', arranco: false }));
+    p.on('error', () => fin({ codigo: null, vencido: false, salida, arranco: false }));
     p.on('close', (codigo) => fin({ codigo, vencido: false, salida, arranco: true }));
   });
 }
