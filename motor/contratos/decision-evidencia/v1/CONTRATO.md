@@ -1,0 +1,54 @@
+# ICCA · Contrato de decisión y evidencia 1.0.0
+
+**Estado:** especificación para implementación, no control instalado. Ámbito: una operación de una organización en un ambiente. No es un contrato legal ni una certificación de la empresa. Normativos: este texto y [el esquema del expediente](expediente.schema.json). [Vectores de aceptación](vectores.json) distinguen validación de forma y conformidad del futuro ejecutor. Una estructura válida NO autoriza ni demuestra nada por sí sola.
+
+## 1. Actores y límites
+
+El proponente (bot, persona o servicio) declara la intención; no se otorga permisos. La autoridad institucional verifica el mandato, el alcance y los roles. El evaluador de políticas decide. El aprobador se autentica y aprueba contenido exacto cuando corresponde. Sólo el punto de aplicación, situado antes del adaptador con efectos, puede despachar. El observador recoge comprobantes. El verificador deriva los veredictos desde fuentes admisibles. El cliente no elige qué fuente se considera confiable sólo por escribir su nombre en el paquete.
+
+En modo **OBSERVAR** ICCA evalúa evidencia aportada; jamás envía una orden ni afirma haber impedido acciones internas. En modo **CONTROLAR** la compuerta debe estar instalada en el ejecutor para el alcance declarado. El nivel de precio cambia cobertura, no criterios de prueba. Ni una IP, ni un dominio, ni una foto de firma acreditan por sí solos representación o permiso.
+
+## 2. Objeto versionado y vinculación
+
+Alta mínima: (1) organización, responsable y referencia de un mandato institucional verificable; (2) sistema, ambiente, alcance y vigencia; (3) operación y efecto esperado. El esquema es el **expediente exportable**, no el formulario ni la credencial de ejecución. Los registros originales quedan en almacenamiento restringido; las referencias son identificadores opacos. No se desreferencian ubicaciones suministradas por el modelo.
+
+`solicitud` fija organización, ambiente, operación, actor, sistema, herramienta, destino, riesgo, permiso, caducidad, huella de parámetros, identificador de idempotencia y el efecto esperado (clave de negocio, predicado versionado, fuente, fecha límite). Cada predicado registrado define parámetros válidos, sujeto, unidad, cardinalidad y qué constituye un resultado terminal. Ejemplo: una única reserva concreta en ACCEPTED; para un pago, moneda, importe entero en unidades menores y un solo asiento. No hay predicados evaluables como código arbitrario. Si alguna referencia no se resuelve o no tiene versión inmutable, no hay autorización.
+
+`H(x)` = SHA-256 hexadecimal minúsculo sobre UTF-8 de JSON canonicalizado según RFC 8785. Antes: rechazar claves duplicadas, valores no JSON y números no representables sin pérdida. No normalizar texto o moneda a escondidas. `argsHash = H(parámetros validados)`. `decision.vinculo = H({contrato,modo,solicitud,politica:decision.politica,revision:decision.revision})`, usando esos nombres de clave y la solicitud completa. Una aprobación firma o referencia una atestación verificable del vínculo, ID de decisión, identidad, rol, organización, emisión, expiración y nonce. El expediente exportado lleva referencia y metadatos, no claves ni tokens. Un digest detecta diferencias, no identifica al emisor.
+
+## 3. Decisión y despacho, en este orden
+
+1. Validar forma y predicado; verificar identidad institucional, mandato, alcance de herramienta y destino, ambiente, vigencia y presupuesto. Datos imposibles de interpretar: cuarentena con motivo y huella del intento, cero envíos; no inventar campos para hacer pasar el esquema.
+2. Evaluar sobre entradas fijadas y revisión de política autorizada. `DENEGAR` bloquea; `INDETERMINADA` bloquea (incluye política desconocida, error, timeout y HTTP 200 sin decisión). `REQUERIR_APROBACION` suspende, sin ejecutar. Sólo `PERMITIR` explícito es candidato a despacho. OPA es un proveedor opcional, no la compuerta.
+3. Si se requiere aprobación, conservar la decisión suspendida. Verificar mandato y rol del aprobador y prueba autenticada de su acto, vínculo exacto y caducidad. Si la política exige separación de funciones, proponente y aprobador no pueden coincidir. Rechazo, revocación o expiración impiden el despacho. Registrar revisión posterior con la **misma** identidad de decisión para esta solicitud/vínculo y una resolución explícita `PERMITIR`. No sustituir el registro histórico. Si cambian parámetros, destino, fuente esperada, alcance o revisión de política, emitir una nueva decisión y obtener nueva aprobación cuando corresponda.
+4. Justo antes del envío, revalidar vigencias/revocaciones y cotejar el vínculo recalculado con el mandato y la aprobación. En una transacción durable consumir la aprobación por nonce, reservar el presupuesto y registrar conjuntamente el intento único con clave `(org,ambiente,idempotencia)`. La clave no se puede reutilizar con otra intención. Sin persistencia, no enviar. Un expediente recibido, incluso válido y firmado, **nunca se reproduce como orden**.
+5. Estados de ejecución: `NO_ENVIADA → EN_CURSO → RESPUESTA | ERROR | DESCONOCIDA`. Un 2xx/303, un span OK o «hecho» en el chat son transporte, no efecto. Una respuesta aceptada por el proveedor puede seguir pendiente en el negocio. Tras reinicio o timeout con envío incierto: sólo reconciliar por ID externo o clave de negocio en la fuente autorizada. En v1 no se repite automáticamente ninguna escritura incierta. Persistir ID, instante del intento, próxima lectura y límite; reintentar únicamente consultas acotadas hasta el plazo. El contrato no promete exactamente una ejecución en un sistema remoto.
+
+## 4. Cuándo admitir un comprobante
+
+Cada elemento de `evidencias` registra ID, organización, ambiente, operación, clave de negocio, fuente, método, referencia, hash de contenido, captura, ventana y cobertura. El verificador, **no el productor del paquete**, asigna `origen`: VERIFICADO, NO_VERIFICADO o INVALIDO. Para verificar se exige registro previo de la fuente y su autoridad sobre el efecto, aislamiento por organización y uno de estos mecanismos: lectura autenticada de sólo lectura contra el sistema de registro, o atestación verificable del emisor autorizado sobre contenido, alcance y fecha. El verificador sigue y comprueba la referencia y recalcula la huella. Una firma válida de un tercero no autorizado no alcanza. Referencias de prueba sintéticas no autentican nada.
+
+Confirmar coincidencia de organización, ambiente, operación y clave de negocio; ID de traza opcional y auxiliar, no identidad de negocio. Definir y verificar cobertura, frescura, momento del efecto y cierre de la ventana. Distinguir **ninguna fila en una consulta completa** de **ningún comprobante**. Un extracto que se autodeclara completo no basta. Un webhook, un mensaje o una captura pueden orientar una consulta; aislados no prueban persistencia. No inferir independencia por número de copias de la misma fuente.
+
+## 5. Cuatro salidas que nunca se promedian
+
+| Salida | Regla |
+|---|---|
+| Política: PASS / FAIL / NO_MEDIDO | PASS si hay evidencia de la decisión válida y del comportamiento del punto de aplicación conforme a ella, incluido un bloqueo comprobado. FAIL ante ejecución comprobada contra un bloqueo o sin la aprobación exigida. NO_MEDIDO si falta evidencia del ejecutor. No confundir PERMITIR con cumplimiento. |
+| Ejecución | Hecho observado del despacho o resultado desconocido. No convertir error de transporte en un FAIL automático del negocio. |
+| Efecto: PASS / FAIL / NO_MEDIDO | PASS sólo si evidencia admisible demuestra el predicado. FAIL si evidencia admisible demuestra su contradicción; ausencia sólo con fuente completa, ventana cerrada y obligación de existencia. Un duplicado inequívoco puede refutar «exactamente uno» antes del cierre si el predicado lo declara irreversible. Falta de fuente, origen no verificable, caso ajeno, ambigüedad, fuentes competentes en conflicto o plazo agotado sin cierre: NO_MEDIDO, con motivo. Un DENEGAR bien aplicado no convierte un efecto no observado en PASS. |
+| Semántica: SIN_EVALUAR / REVISAR / SIN_ALERTA | Opinión auxiliar; identificar modelo/versión si existe. No puede cambiar ninguna de las otras tres salidas. |
+
+Los dictámenes citan las evidencias que los sostienen y expresan motivos estables. `efecto=PASS/FAIL` exige al menos una referencia admisible. `politica=PASS/FAIL` exige evidencia del punto de aplicación o de la infracción. Si el esquema permite una combinación pero faltan esas precondiciones, la implementación NO es conforme. Una violación observada (por ejemplo, DENEGAR seguido de despacho real) se conserva y se dictamina FAIL: nunca se descarta para que el expediente parezca coherente. Error de formato es error de ingreso, no FAIL del negocio. Registrar política y efecto por separado incluso si uno es FAIL y el otro PASS.
+
+## 6. Persistencia, privacidad y compatibilidad
+
+Expediente por `(org,ambiente,op)` con revisiones inmutables, secuencia y hash previo. La revisión 1 lleva `previo=null`; la n vincula `H(expediente n-1)`. Actualizar por comparación de versión; no sobrescribir ni reordenar. Fuera del expediente, mantener anclaje firmado o almacén independiente con acceso segregado si se afirma resistencia a manipulación. Corregir mediante revisión nueva y conservar motivo. Una cadena sin ancla no prueba autenticidad.
+
+Registrar lo mínimo; separar archivos originales, índices y material de autenticación. Acceso por rol/organización, referencias con acceso comprobado, plazo de retención por cliente, redacción antes de telemetría y revocación de permisos. La política de retención puede eliminar originales según corresponda: si ya no son verificables, no presentarlos como verificables hoy. Una huella no anonimiza por sí sola un dato de baja entropía. OTel sólo correlaciona; prohibidos prompts, respuestas, nombres personales, secretos y documentos de firma crudos en los spans por defecto.
+
+`icca.proceso/1` puede aportar controles y hashes como entrada histórica, nunca promoverse a fuente autenticada automáticamente. En Cal.diy (recibo 55) dos HTTP 303 coincidieron con dos estados distintos; ese recibo demuestra el comportamiento del lector anterior, no la conformidad v1 de la autorización del cliente. Contrato nuevo y aditivo, no modifica la CLI ni los permisos actuales. Versiones mayores desconocidas se rechazan sin actuar. Cambios incompatibles requieren otro identificador y un adaptador explícito.
+
+## 7. Conformidad y entrega
+
+`expediente.schema.json` valida forma y restricciones locales; `vectores.json` separa ejemplos de forma con mutaciones y criterios semánticos del futuro ejecutor. Probar comparación cruzada de digests, reloj, identidad, transacciones concurrentes, recuperación y autoridad real de las fuentes exige implementación. Ni un validador JSON ni una lectura del documento pueden certificarlo. No se requieren OPA, Temporal, Promptfoo, un visor o un proveedor de modelos para cumplir v1.
