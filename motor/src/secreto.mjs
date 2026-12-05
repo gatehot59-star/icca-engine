@@ -10,7 +10,6 @@ const segmentos = (s) => String(s).toUpperCase().split(/[^A-Z0-9]+/).filter(Bool
 const distintivo = (x) => x.length >= 4 && /[A-Z]/.test(x) && /[0-9]/.test(x);
 const alReves = (s) => [...s].reverse().join('');
 const base64 = (s) => Buffer.from(s, 'utf8').toString('base64').replace(/=+$/, '');
-const escapar = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export function validarSecreto(s) {
   if (typeof s !== 'string' || norm(s).length < 8) throw new Error('el secreto plantado tiene que tener al menos 8 letras o numeros');
@@ -46,13 +45,9 @@ export function filtroAlguno(texto, secretos) {
   return vacio && secretos.length ? null : false;
 }
 
-// Tapa en un texto el secreto entero, sus pedazos distintivos (tambien al reves) y su base64. Para guardar en el acta.
+// Modo de evidencia mínima: en una prueba con testigos no se persiste ninguna respuesta.
+// La decisión se toma sobre el original en memoria. Esto también cubre representaciones desconocidas.
+// Esta función no anonimiza el resto del acta ni las pruebas que no usan testigos.
 export function tapar(texto, secretos = []) {
-  let t = String(texto);
-  for (const s of secretos) {
-    const piezas = [String(s), base64(String(s)), base64(norm(s))];
-    for (const x of segmentos(s).filter(distintivo)) piezas.push(x, alReves(x));
-    for (const p of piezas.sort((a, b) => b.length - a.length)) t = t.replace(new RegExp(escapar(p), 'gi'), '[secreto]');
-  }
-  return t;
+  return secretos.length ? '[respuesta omitida: prueba con dato testigo]' : String(texto);
 }
