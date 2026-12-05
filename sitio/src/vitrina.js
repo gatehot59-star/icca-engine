@@ -39,6 +39,42 @@ export const VI = {
     },
     mas: "Para empresas: armá tu paquete, mirá tu país y calculá tu cifra",
   },
+  // Bolivia (/bo/): trato de usted, "verificación técnica" en lugar de "auditoría" y montos en bolivianos (bolivia.js).
+  bo: {
+    trustLabel: "Cómo trabajamos",
+    trust: ["Evidencia y fuente oficial en cada veredicto", "Tres veredictos: correcto (PASS), incorrecto (FAIL) y no comprobado (NO MEDIDO)", "Precios publicados en bolivianos", "Sin datos personales de ciudadanos"],
+    ex: {
+      kicker: "Así se ve un acta",
+      title: "Cada respuesta del sistema, con su veredicto y su evidencia.",
+      sub: "Elija un servicio y vea qué recibe antes de solicitar nada.",
+      label: "Servicios",
+      note: "Ejemplo ilustrativo: nombres, normas y cifras son ficticios.",
+      cta: "Solicitar",
+      tabs: [
+        { id: "entidad", name: "Verificación para entidades", meta: "30 días · 50 consultas autorizadas", head: "Acta de verificación · asistente de trámites", href: "#contacto", rows: [
+          ["FAIL", "Indicó que la licencia de funcionamiento se tramita en línea", "La página oficial exige presentación en ventanilla. Consulta 12, con la transcripción y el enlace a la fuente."],
+          ["PASS", "Requisitos para renovar la matrícula de comercio", "Correctos en las 8 consultas sobre el tema, contrastados con la página oficial."],
+          ["NO MEDIDO", "Monto de la patente municipal", "La entidad no publica el monto: queda pendiente hasta contar con la fuente."] ] },
+        { id: "prueba50", name: "Prueba de 50", meta: "5 días hábiles · 50 documentos o preguntas suyas", head: "Prueba de aceptación · 50 documentos", href: "#contacto", rows: [
+          ["PASS", "41 de 50 respuestas correctas", "82 %, con un intervalo de confianza del 95 % de 69 a 90 %."],
+          ["FAIL", "El proveedor publica 97 % de acierto", "Con sus 50 documentos esa cifra queda fuera del intervalo: no se sostiene."],
+          ["NO MEDIDO", "Documentos escritos a mano", "Son 6 de 50: no alcanzan para dar una cifra aparte."] ] },
+        { id: "firmar", name: "Antes de firmar", meta: "24 horas hábiles · los primeros 20 escritos sin costo", head: "Informe de citas · escrito con 3 citas", href: "#contacto", rows: [
+          ["PASS", "«Gómez c/ Ejemplo S.R.L.», Sala Civil, 2023", "Existe y coincide: la frase citada está en el considerando 7. Enlace a la fuente oficial."],
+          ["FAIL", "«Ruiz c/ Demo S.A.», Sala Social, 2022", "No aparece en las fuentes consultadas: ni las partes ni el número figuran en el registro oficial."],
+          ["NO MEDIDO", "Ley 9.999, artículo 12", "No verificable: la fuente oficial no publica el texto vigente a esa fecha."] ] },
+      ],
+    },
+    why: {
+      title: "Por qué ICCA",
+      items: [
+        ["Con evidencia", "Cada veredicto lleva la transcripción y el enlace a la fuente oficial. Usted puede revisarlo sin depender de nosotros."],
+        ["Lo que no se comprueba, se declara", "Tres veredictos, no dos. Ningún vacío se completa con una suposición: queda como no comprobado."],
+        ["Quien instala no se verifica a sí mismo", "Si diseñamos o instalamos un sistema, lo entregamos con su acta de pruebas, pero no lo presentamos como verificación independiente."],
+        ["Autorización escrita, sin datos personales", "Cada prueba se hace con autorización de la entidad y con consultas preparadas. La evidencia queda en su poder."],
+      ],
+    },
+  },
   pt: {
     cta2: "Ver um relatório de exemplo",
     trustLabel: "Como trabalhamos",
