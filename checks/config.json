@@ -1,0 +1,97 @@
+{
+  "binarios": {
+    "tope_bytes": 1048576,
+    "extensiones_derivadas": [
+      ".o",
+      ".obj",
+      ".a",
+      ".so",
+      ".dylib",
+      ".dll",
+      ".exe",
+      ".elf",
+      ".bin",
+      ".class",
+      ".jar",
+      ".pyc",
+      ".pyo",
+      ".whl",
+      ".apk",
+      ".aab",
+      ".dex",
+      ".pt",
+      ".pth",
+      ".ckpt",
+      ".safetensors",
+      ".onnx",
+      ".tflite",
+      ".h5",
+      ".hdf5",
+      ".npy",
+      ".npz",
+      ".pkl",
+      ".pickle",
+      ".joblib",
+      ".parquet",
+      ".feather",
+      ".arrow",
+      ".zip",
+      ".tar",
+      ".gz",
+      ".tgz",
+      ".bz2",
+      ".xz",
+      ".7z",
+      ".rar",
+      ".zst",
+      ".db",
+      ".sqlite",
+      ".sqlite3",
+      ".mlirbc",
+      ".bc"
+    ],
+    "permitidos": "checks/binarios-permitidos.txt"
+  },
+  "ejecutado": {
+    "extensiones_script": [
+      ".py",
+      ".sh",
+      ".bash",
+      ".r",
+      ".jl",
+      ".mojo",
+      ".js",
+      ".mjs",
+      ".ts",
+      ".rb",
+      ".pl"
+    ],
+    "excluir": [
+      "sitio/src/**"
+    ],
+    "patron_recibos": "**/*.recibo.json",
+    "timeout_ci_s": 120
+  },
+  "brazos": {
+    "patron_manifiestos": "**/*.brazos.json"
+  },
+  "veredictos": {
+    "recibos": [
+      "respuestas/*.md",
+      "docs/agents/respuestas/*.md",
+      "docs/auditorias/*.md"
+    ],
+    "desde": "2026-12-04-09"
+  },
+  "evidencia": {
+    "recibos": [
+      "respuestas/*.md",
+      "docs/agents/respuestas/*.md",
+      "docs/auditorias/*.md"
+    ],
+    "desde": "2026-12-04-09"
+  },
+  "minutos": {
+    "permitidos": "checks/minutos-permitidos.txt"
+  }
+}

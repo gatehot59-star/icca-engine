@@ -1,0 +1,2 @@
+# Dependencias que necesitan los manifiestos *.brazos.json para importar sus módulos en CI.
+# Una por línea, con versión fija (por ejemplo numpy==2.2.6). Vacío: no se instala nada.

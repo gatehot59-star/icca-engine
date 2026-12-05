@@ -1,0 +1,73 @@
+name: flujo
+
+# Flujo Pirámide: la autoprueba, las pruebas del registro y del arranque, y las reglas del flujo sobre
+# lo que cambió (minutos revisa todos los workflows). Corre en cada PR y en cada push a main, sin
+# filtro de rutas a propósito: un PR que sólo trae un recibo también tiene que pasar las reglas, y un
+# workflow salteado por un filtro deja el chequeo obligatorio pendiente. Python sin dependencias.
+#
+# Gasta minutos en un repo privado: por eso figura en checks/minutos-permitidos.txt con su sha256. Si
+# este archivo cambia, el permiso deja de valer y la regla minutos da rojo hasta que se vuelva a decidir.
+#
+# Dónde corre: la variable FLUJO_RUNNER del repo (Settings, Secrets and variables, Actions,
+# Variables). Vacía, usa ubuntu-latest y gasta minutos del plan en repos privados. Con un runner
+# propio registrado para este repo, por ejemplo self-hosted, no gasta minutos.
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flujo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reglas-del-flujo:
+    runs-on: ${{ vars.FLUJO_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - name: Checkout con historia
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Python 3.12 (sólo en los runners de GitHub; uno propio usa su python3)
+        if: runner.environment == 'github-hosted'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Dependencias que piden los manifiestos de A/B
+        run: |
+          if grep -qvE '^[[:space:]]*(#|$)' checks/requisitos-ci.txt; then
+            python3 -m pip install --disable-pip-version-check -r checks/requisitos-ci.txt
+          fi
+
+      - name: Autoprueba (los chequeos todavía pueden dar rojo)
+        run: python3 checks/autoprueba.py
+
+      - name: Pruebas del registro del Nexus y del arranque (sólo en el repo del flujo, que las trae)
+        run: |
+          if [ -f nexus/probar_esquema.py ]; then python3 nexus/probar_esquema.py; else echo "sin nexus/: no es el repo del flujo"; fi
+          if [ -f herramientas/probar_arrancar.py ]; then python3 herramientas/probar_arrancar.py; else echo "sin herramientas/: no es el repo del flujo"; fi
+
+      - name: Base de comparación
+        id: base
+        env:
+          EVENTO: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          ANTES: ${{ github.event.before }}
+        run: |
+          case "$EVENTO" in
+            pull_request) ref=$(git merge-base "origin/$BASE_REF" HEAD) ;;
+            push) ref="$ANTES" ;;
+            *) ref=$(git rev-parse HEAD~1) ;;
+          esac
+          if ! git cat-file -e "${ref}^{commit}" 2>/dev/null; then ref=$(git rev-parse HEAD~1); fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
+      - name: Las reglas sobre lo que cambió
+        run: python3 checks/todos.py --base "${{ steps.base.outputs.ref }}"

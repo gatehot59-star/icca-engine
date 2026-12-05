@@ -1,0 +1,7 @@
+# Workflows que un recibo o el reloj disparan en runners de GitHub, y que una persona decidió dejar así.
+# Una línea por workflow:
+# sha256  .github/workflows/archivo.yml  # motivo
+# Si el workflow cambia, el sha256 deja de coincidir y checks/minutos.py vuelve a dar rojo.
+# Este permiso también es una puerta: que lo decida una persona, no el agente que commitea el workflow.
+# El de la compuerta viene con la plantilla y lo decide quien mergea el PR que la trae.
+79afb5a9f402b918ed336d3ab14179307e969235a7b3645d61b13342bfbd7ff9  .github/workflows/flujo.yml  # la compuerta del flujo en icca-engine: corre en cada PR, también en los que sólo traen un recibo, y un filtro de rutas la dejaría pendiente; el repo es público y ahí los runners estándar de GitHub no cobran, pero el permiso queda por si cambia la visibilidad

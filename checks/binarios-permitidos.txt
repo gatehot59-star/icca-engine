@@ -1,0 +1,4 @@
+# Binarios que sí tienen que estar en el repo. Una línea por archivo:
+# sha256  ruta/del/archivo  # motivo
+# Si el archivo cambia, el sha256 deja de coincidir y checks/binarios.py vuelve a dar rojo.
+# Este permiso también es una puerta: que lo agregue una persona, no el agente que commitea el binario.

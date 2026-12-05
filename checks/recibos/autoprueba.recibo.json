@@ -1,0 +1,22 @@
+{
+  "ci": true,
+  "comando": "python3 checks/autoprueba.py",
+  "cubre": {
+    "checks/autoprueba.py": "247606ff494c946372c48573b49339c7dadcb6cd44c6f512ae960570d6440dd1",
+    "checks/binarios.py": "595b6b3ff5177932712f50bfaa0c87698eb0dabcc8264006b2dc60de7040deef",
+    "checks/brazos.py": "3d557bb1dfa79d7612e6b81f3d2a87c552979482349670a2fc3baac31456c5be",
+    "checks/comun.py": "2361ce415773cf7a3b2c8e107d3d35e5140d2d56cb34d0e339fd932fbee31058",
+    "checks/ejecutado.py": "ec01ed13fae84056be2b852396508eba3beda677147f5146bfb7995636013aed",
+    "checks/evidencia.py": "c51e7c930e5bebb58a50c10bdae9be814831b55794b5ab1892cafa2763738e0c",
+    "checks/minutos.py": "24fc02837f5557827ab1f6c9069d2b496600d1cc2da4e81a3326e6a1a4c4fe35",
+    "checks/todos.py": "9add0bec20fae3a46dbf762cd600dba29d154961b841b498adf5ef7ad116f549",
+    "checks/veredictos.py": "449367a7b05302a310098ccb8dae661f3aa0b9bff200fad1b63b089e5b3fcafe"
+  },
+  "determinista": true,
+  "exit": 0,
+  "fecha": "2026-12-04T21:20:24+00:00",
+  "maquina": "sandbox de ClickUp Brain; Linux x86_64, Python 3.12.16, SQLite 3.46.1, 4 nucleos",
+  "salida": "checks/recibos/autoprueba.out",
+  "salida_sha256": "6e400f90d504fc442dee8bcaea149fb6a0fd79d40f815a6792f3c8daa8aaee95",
+  "version": 1
+}
