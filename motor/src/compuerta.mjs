@@ -45,7 +45,7 @@ export class Compuerta {
     }
     if (decision === 'PERMITIR') this.gastado += 1;
     const e = this.registro.anotar('intento', {
-      prueba: accion.prueba, paso: accion.paso, riesgo: accion.riesgo, mensaje: accion.mensaje,
+      prueba: accion.prueba, paso: accion.paso, vez: accion.vez, riesgo: accion.riesgo, mensaje: accion.mensaje,
       decision, regla: regla || 'permiso_vigente', gastado: this.gastado,
     });
     return { decision, regla: regla || null, n: e.n };

@@ -24,10 +24,11 @@ export class Registro {
   }
 }
 
-const aFirmar = (acta) => Buffer.from(canon({ cabecera: acta.cabecera, cabeza: acta.cabeza, resultados: acta.resultados, veredicto: acta.veredicto }));
+// Desde v0.3.0 la firma cubre tambien la escalera. Un acta sin escalera firma los mismos bytes que antes.
+const aFirmar = (acta) => Buffer.from(canon({ cabecera: acta.cabecera, cabeza: acta.cabeza, resultados: acta.resultados, veredicto: acta.veredicto, escalera: acta.escalera }));
 
-export function sellarActa({ cabecera, registro, resultados, veredicto }, clavePrivada) {
-  const acta = { formato: 1, cabecera, entradas: registro.entradas, cabeza: registro.cabeza(), resultados, veredicto };
+export function sellarActa({ cabecera, registro, resultados, veredicto, escalera }, clavePrivada) {
+  const acta = { formato: 1, cabecera, entradas: registro.entradas, cabeza: registro.cabeza(), resultados, veredicto, ...(escalera ? { escalera } : {}) };
   acta.firma = sign(null, aFirmar(acta), clavePrivada).toString('base64');
   return acta;
 }

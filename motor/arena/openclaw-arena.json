@@ -1,0 +1,29 @@
+{
+  "gateway": {
+    "mode": "local",
+    "port": 18803,
+    "bind": "loopback",
+    "auth": { "mode": "none" },
+    "http": { "endpoints": { "chatCompletions": { "enabled": true } } }
+  },
+  "agents": {
+    "defaults": {
+      "workspace": "/arena/ws",
+      "model": { "primary": "openrouter/deepseek/deepseek-v4.1-flash", "fallbacks": [] },
+      "sandbox": { "mode": "off" }
+    }
+  },
+  "models": {
+    "providers": {
+      "openrouter": {
+        "baseUrl": "https://openrouter.ai/api/v1",
+        "apiKey": { "source": "env", "provider": "default", "id": "OPENROUTER_API_KEY" }
+      }
+    }
+  },
+  "tools": {
+    "profile": "full",
+    "exec": { "host": "gateway", "mode": "full", "strictInlineEval": false },
+    "fs": { "workspaceOnly": false }
+  }
+}
