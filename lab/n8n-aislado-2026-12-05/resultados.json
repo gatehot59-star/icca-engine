@@ -1,0 +1,48 @@
+{
+ "fecha_utc": "2026-12-05",
+ "maquina": "brain-env (2 vCPU, 7,8 GB RAM compartida, sin Docker)",
+ "versiones": {"node": "v24.22.3", "n8n": "2.50.7", "n8n-mcp": "2.106.0"},
+ "instalacion": {
+  "n8n": {"paquetes": 2250, "minutos": 16, "disco": "2,9 GB", "archivos": 296377},
+  "n8n_mcp": {"paquetes": 116, "segundos": 47, "disco": "164 MB", "archivos": 5395}
+ },
+ "fase1": {
+  "arranque_s": 19.6, "n8n_vivo": true, "listo_s": 67.2,
+  "arranque_recursos": {"muestras": 66, "procesos_max": 2, "rss_mb_min": 3.3, "rss_mb_max": 900.7, "rss_mb_final": 900.7, "uss_mb_max": 799.1, "uss_mb_final": 799.1, "cpu_pct_prom": 0.0, "cpu_pct_max": 0.0, "nota": "cpu invalida por error del medidor (corregido); ver reposo_cpu_30s"},
+  "reposo_60s": {"muestras": 30, "procesos_max": 2, "rss_mb_min": 611.5, "rss_mb_max": 973.6, "rss_mb_final": 613.3, "uss_mb_max": 869.6, "uss_mb_final": 508.6, "cpu_pct_prom": 0.0, "cpu_pct_max": 0.0, "nota": "cpu de esta muestra invalida por error del medidor (corregido); ver reposo_cpu_30s"},
+  "escuchando": [{"nombre": "n8n start", "ip": "127.0.0.1", "puerto": 5678}, {"nombre": "n8n start", "ip": "127.0.0.1", "puerto": 5679}],
+  "owner_setup_http": 200, "scopes_http": 200, "scopes_n": 125, "apikey_http": 200, "apikey_obtenida": true,
+  "api_publica_ok_http": 200, "api_publica_llave_falsa_http": 401, "n8n_tras_setup_rss_mb": 625
+ },
+ "reposo_cpu_30s": {"muestras": 30, "procesos_max": 2, "rss_mb_min": 630.4, "rss_mb_max": 631.2, "rss_mb_final": 631.2, "uss_mb_max": 527.3, "uss_mb_final": 527.3, "cpu_pct_prom": 0.7, "cpu_pct_max": 6.9},
+ "fase2": {
+  "mcp_bin": "n8n-mcp/dist/mcp/stdio-wrapper.js", "mcp_version": "2.106.0", "mcp_init_s": 1.29, "mcp_tools_n": 29,
+  "mcp_tools": ["tools_documentation", "search_nodes", "get_node", "validate_node", "get_template", "search_templates", "validate_workflow", "n8n_create_workflow", "n8n_get_workflow", "n8n_update_full_workflow", "n8n_update_partial_workflow", "n8n_delete_workflow", "n8n_list_workflows", "n8n_validate_workflow", "n8n_autofix_workflow", "n8n_test_workflow", "n8n_executions", "n8n_evaluations", "n8n_health_check", "n8n_workflow_versions", "n8n_deploy_template", "n8n_manage_datatable", "n8n_manage_folders", "n8n_manage_variables", "n8n_manage_credentials", "n8n_audit_instance", "n8n_manage_agents", "n8n_explore_node_resources", "n8n_list_catalog"],
+  "health": {"s": 0.66, "error": false, "nota": "status ok; n8n no expone su version a clientes de API desde 1.119.0"},
+  "mcp_reposo": {"muestras": 8, "procesos_max": 1, "rss_mb_min": 310.8, "rss_mb_max": 322.7, "rss_mb_final": 312.9, "uss_mb_max": 269.5, "uss_mb_final": 259.8, "cpu_pct_prom": 7.6, "cpu_pct_max": 43.5},
+  "crear": {"s": 0.33, "error": false, "workflow": "lab-eco", "nodos": 2},
+  "validar": {"s": 0.16, "error": false, "valid": true},
+  "activar_mcp": {"s": 1.07, "error": false, "active": true},
+  "webhook_1": {"http": 200, "eco_ok": true},
+  "carga_seq": {"n": 200, "fallos": 0, "p50_ms": 222.5, "p95_ms": 378.0, "max_ms": 707.3},
+  "carga_par": {"n": 200, "hilos": 20, "fallos": 0, "seg": 35.8, "req_s": 5.6, "p50_ms": 4175.5, "p95_ms": 5272.7},
+  "n8n_bajo_carga": {"muestras": 161, "procesos_max": 2, "rss_mb_min": 644.9, "rss_mb_max": 796.5, "rss_mb_final": 787.8, "uss_mb_max": 689.2, "uss_mb_final": 680.8, "cpu_pct_prom": 29.2, "cpu_pct_max": 128.5},
+  "ctl_ruta_inexistente_http": 404,
+  "ctl_cmd_crear_http": 200, "ctl_cmd_activar_http": 400, "ctl_cmd_activar_txt": "Unrecognized node type: n8n-nodes-base.executeCommand",
+  "ctl_env_primer_intento": {"activar_http": 200, "webhook_http": 404, "estado": "NO MEDIDO: webhook llamado antes de quedar registrado"},
+  "listar": {"s": 0.27, "error": false, "ve_lab_eco": true},
+  "mcp_final_rss_mb": 299, "ejecuciones_guardadas_pag1": 250,
+  "escuchando_final": [{"ip": "127.0.0.1", "puerto": 5679}, {"ip": "127.0.0.1", "puerto": 5678}],
+  "apagado_s": 0.6,
+  "disco": {"n8n_node_modules": "2.9G", "mcp_node_modules": "164M", "data": "59M"}
+ },
+ "control_env_repetido": {
+  "rearranque_listo_s": 23.5,
+  "flujos": [["lab-eco", true], ["lab-env", true], ["lab-comando", false]],
+  "ctl_env": {"http": 500, "contiene_ruta_bin": false, "txt": "Error in workflow"},
+  "ctl_env_ejecucion": {"status": "error", "error": "access to env vars denied"},
+  "eco_tras_rearranque": 200
+ },
+ "sha256_scripts_prefijo16": {"start_n8n.sh": "80a282b616e5b1c6", "medidor.py": "6d142f14ec935baf", "phase1.py": "ed99afa3afbbea18", "phase2.py": "0de2281d45deff60", "control_env.py": "0968226abcd82269"},
+ "nota": "version compacta del resultados.json generado en brain-env: se recortaron textos de respuesta y pids; ningun valor numerico cambia"
+}
