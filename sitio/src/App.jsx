@@ -4,6 +4,8 @@
   cada una con producto, plazo y precio; los nueve servicios, el paquete, los países y la calculadora quedan en "Para empresas".
   v8: formulario de Antes de firmar debajo de las puertas, y todo lo de "Para empresas" para abajo en un pedazo que se
   carga aparte (Resto.jsx), para que la portada no espere los datos de casos y países.
+  v10: franja de confianza, informe de ejemplo en pestañas y "Por qué ICCA" (Vitrina.jsx), tomados de Credo AI y
+  Holistic AI; lo de "Para empresas" que más alarga la página queda plegado (Resto.jsx).
   Tarea única: que el visitante elija su caso y pida el producto de esa puerta.
 
   Diseño v6. Tipo: Schibsted Grotesk, IBM Plex Mono sólo en cifras y veredictos. Color: papel de informe y tinta de sello violeta;
@@ -23,6 +25,7 @@ import Header from "./Header";
 import { Hero, Stats, Ticker } from "./Hero";
 import Puertas, { FloatPuertas } from "./Puertas";
 import PedidoCitas from "./PedidoCitas";
+import { Confianza, Ejemplo, PorQue } from "./Vitrina";
 
 const Resto = lazy(() => import("./Resto"));
 
@@ -84,8 +87,11 @@ export default function App() {
       <Ticker v={v} />
       <main id="top">
         <Hero t={t} v={v} lang={lang} mail={DOORS} />
+        <Confianza lang={lang} />
         <Stats v={v} lang={lang} />
         <Puertas lang={lang} />
+        <Ejemplo lang={lang} />
+        <PorQue lang={lang} />
 
         <PedidoCitas lang={lang} />
         <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>

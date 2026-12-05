@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowUpRight, TriangleAlert } from "lucide-react";
 import { CountUp, Reveal } from "./Reveal";
 import { stampStyle } from "./shared";
+import { VI } from "./vitrina";
 
 export function Stamp({ kind, delay = 0, tilt = -3, small = false }) {
   const reduce = useReducedMotion();
@@ -107,8 +108,8 @@ export function Hero({ t, v, lang, mail }) {
             <a href={mail} className="inline-flex min-h-12 items-center gap-2 bg-verdict-fail px-6 py-3 text-lg font-medium text-background shadow-lg hover:bg-foreground">
               {v.cta} <ArrowDown size={20} />
             </a>
-            <a href="#costo" className="inline-flex min-h-12 items-center gap-2 text-lg underline underline-offset-4 hover:text-primary">
-              {v.cta2} <ArrowDown size={18} />
+            <a href="#ejemplo" className="inline-flex min-h-12 items-center gap-2 text-lg underline underline-offset-4 hover:text-primary">
+              {(VI[lang] || VI.es).cta2} <ArrowDown size={18} />
             </a>
           </motion.div>
           <p className="mt-3 text-base text-foreground/72">{v.ctaNote}</p>

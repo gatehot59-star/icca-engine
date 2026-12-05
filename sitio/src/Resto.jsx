@@ -8,10 +8,16 @@ import Builder from "./Builder";
 import Calculator from "./Calculator";
 import Casos from "./Casos";
 import { Reveal } from "./Reveal";
+import { VI } from "./vitrina";
 import "./resto.css";
 
 const H2 = "font-display text-4xl font-bold tracking-tight @3xl:text-5xl";
 const WRAP = "mx-auto max-w-7xl px-4 py-20 @3xl:px-6 @3xl:py-28";
+
+function abrirSiPlegado(el) {
+  const d = el.closest("details.mas-empresas");
+  if (d && !d.open) d.open = true;
+}
 
 export default function Resto({ lang, t, v, p, mail }) {
   const [country, setCountry] = useState(() => (lang === "en" ? "us" : "ar"));
@@ -34,25 +40,46 @@ export default function Resto({ lang, t, v, p, mail }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang]);
 
-  // Si se entró con un enlace a una sección de acá (#paquete, #preguntas...), el navegador no la encontró al cargar: ir ahora.
-  // Sin animación, y corrigiendo dos veces: las secciones de arriba se dibujan con su alto real al acercarse y corren el
-  // destino. Si la persona toca, rueda o usa el teclado antes, no se la mueve más.
+  // Ir a una sección de acá (#paquete, #preguntas...): al cargar con el enlace y al tocar cualquier enlace interno.
+  // Sin animación, y corrigiendo dos veces: las secciones del medio se dibujan con su alto real al acercarse y corren el
+  // destino (medido en la v9: un clic en "Tu paquete" terminaba 1.505 px antes). Si la persona toca, rueda o usa el
+  // teclado antes, no se la mueve más. v10: si el destino está en lo plegado de "Para empresas", primero se abre.
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
-    const el = id && document.getElementById(id);
-    if (!el) return undefined;
-    const ir = () => el.scrollIntoView({ behavior: "instant", block: "start" });
-    const pendientes = [requestAnimationFrame(ir)];
-    const tiempos = [setTimeout(ir, 400), setTimeout(ir, 1000)];
-    const soltar = () => {
-      pendientes.forEach(cancelAnimationFrame);
-      tiempos.forEach(clearTimeout);
-      quitar();
+    let soltarPrevio = () => {};
+    const irA = (el) => {
+      soltarPrevio();
+      abrirSiPlegado(el);
+      const ir = () => el.scrollIntoView({ behavior: "instant", block: "start" });
+      ir();
+      const pendientes = [requestAnimationFrame(ir)];
+      const tiempos = [setTimeout(ir, 400), setTimeout(ir, 1000)];
+      const eventos = ["wheel", "touchstart", "keydown", "pointerdown"];
+      const soltar = () => {
+        pendientes.forEach(cancelAnimationFrame);
+        tiempos.forEach(clearTimeout);
+        eventos.forEach((e) => window.removeEventListener(e, soltar));
+      };
+      // Se suscribe después del clic que disparó el salto, para que ese mismo clic no lo cancele.
+      setTimeout(() => eventos.forEach((e) => window.addEventListener(e, soltar, { passive: true, once: true })), 0);
+      soltarPrevio = soltar;
     };
-    const eventos = ["wheel", "touchstart", "keydown", "pointerdown"];
-    const quitar = () => eventos.forEach((e) => window.removeEventListener(e, soltar));
-    eventos.forEach((e) => window.addEventListener(e, soltar, { passive: true, once: true }));
-    return soltar;
+    const inicial = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    if (inicial) irA(inicial);
+    const clic = (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest && e.target.closest('a[href^="#"]');
+      const id = a && decodeURIComponent(a.getAttribute("href").slice(1));
+      const el = id && document.getElementById(id);
+      if (!el) return;
+      e.preventDefault();
+      if (window.location.hash !== `#${id}`) window.history.pushState(null, "", `#${id}`);
+      irA(el);
+    };
+    document.addEventListener("click", clic);
+    return () => {
+      soltarPrevio();
+      document.removeEventListener("click", clic);
+    };
   }, []);
 
   const onRegion = (r) => {
@@ -90,6 +117,11 @@ export default function Resto({ lang, t, v, p, mail }) {
       <Audiencias v={v} setPicked={setPicked} />
       <Servicios t={t} lang={lang} picked={picked} togglePick={togglePick} />
 
+      <details className="mas-empresas group border-t border-rule">
+        <summary className="mx-auto flex min-h-16 max-w-7xl list-none items-center gap-3 px-4 py-6 font-display text-2xl font-bold text-primary hover:text-foreground @3xl:px-6">
+          <span aria-hidden="true" className="inline-block font-mono motion-safe:transition-transform group-open:rotate-45">+</span>
+          {(VI[lang] || VI.es).mas}
+        </summary>
       <section id="paquete" className="scroll-mt-16 border-t border-rule">
         <div className={WRAP}>
           <Reveal>
@@ -110,6 +142,7 @@ export default function Resto({ lang, t, v, p, mail }) {
           <Calculator t={t} lang={lang} />
         </div>
       </section>
+      </details>
 
       <Quienes t={t} v={vq} lang={lang} />
       <Faq t={t} />
