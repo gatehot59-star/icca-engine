@@ -48,7 +48,7 @@ export default function Builder({ lang, region, onRegion, country, onCountry, pi
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <span className={`${label} mr-2`}>{p.presets}</span>
           {PRESETS.map((ids, k) => (
-            <button key={k} type="button" onClick={() => setPicked(ids.slice().sort((x, y) => x - y))} className="min-h-11 border border-dashed border-rule px-4 py-2 text-foreground/80 hover:border-primary hover:text-primary">
+            <button key={k} type="button" onClick={() => setPicked(ids.toSorted((x, y) => x - y))} className="min-h-11 border border-dashed border-rule px-4 py-2 text-foreground/80 hover:border-primary hover:text-primary">
               {p.presetNames[k]}
             </button>
           ))}

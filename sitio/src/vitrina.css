@@ -1,0 +1,42 @@
+/* v10: pestañas del informe de ejemplo. La pestaña elegida se marca con una línea (no sólo color) dibujada con borde,
+   que sobrevive al modo de alto contraste; las pestañas van en una fila que se desplaza si no entran. */
+.vitrina-tabs {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--color-rule);
+}
+.vitrina-tab {
+  position: relative;
+  flex: 0 0 auto;
+  min-height: 3rem;
+  padding: 0.75rem 1.25rem 1rem;
+  text-align: left;
+  color: color-mix(in oklab, var(--color-foreground) 78%, transparent);
+  cursor: pointer;
+}
+.vitrina-tab:hover {
+  color: var(--color-primary);
+}
+.vitrina-tab[aria-selected="true"] {
+  color: var(--color-foreground);
+}
+.vitrina-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  border-block-end: 3px solid var(--color-primary);
+}
+/* Todos los paneles en la misma celda: los ocultos no suman espacio. */
+.vitrina-paneles {
+  display: grid;
+  margin-top: 1.5rem;
+}
+.vitrina-panel {
+  grid-area: 1 / 1;
+}
+
+/* Para empresas: lo largo queda plegado detrás de un botón ancho. */
+.mas-empresas > summary {
+  cursor: pointer;
+}
