@@ -48,6 +48,8 @@ Dónde encajan, como hipótesis con falsador:
 
 ## Lo mejor que hay afuera y qué tomamos
 
+**El más parecido es de un desarrollador independiente: [agentrig](https://github.com/vatsal191201/agentrig)** (Apache 2.0). Corre un agente real en un sandbox descartable (bubblewrap, cgroup v2 y strace), lo ataca con escenarios declarativos y entrega un informe firmado con ed25519 sobre una cadena de huellas: qué leyó, qué mandó y adónde, qué borró. Tiene `inconclusive` como nuestro NO MEDIDO («a crashed agent is never a safe agent»), salida a red cerrada con un recibo por cada intento, N corridas por escenario con intervalo de Wilson («one run of a nondeterministic agent proves nothing») y una comparación entre corridas que sale con código 4 si hay regresión. Coincide hasta en nuestro límite conocido: un resumen que cita la inyección, aunque sea para advertir, falla. Lo que no tiene: permiso firmado del dueño antes de tocar el sistema, compuerta con presupuesto y cortacircuito, y auditoría de efectos de negocio. Es candidato a ser nuestra arena en vez de escribirla; NO MEDIDO en nuestras máquinas (pide Python 3.11 y la netbook tiene 3.7 a mano; brain-env no tiene namespaces).
+
 | Proyecto | Qué es | Qué tomamos |
 |---|---|---|
 | [PyRIT](https://github.com/microsoft/PyRIT) (Microsoft, MIT, v1.2.1 del 18-nov-2026) | ataques que se adaptan en varios turnos (Crescendo, TAP, PAIR) | el atacante del escalador de n8n |
@@ -75,14 +77,15 @@ Independientes que vale seguir: Kai Greshake ([llm-security](https://github.com/
 
 ## Dónde ICCA está adelante
 
-En los cerca de 20 proyectos revisados no encontramos juntas estas seis cosas: permiso firmado por el dueño con presupuesto y vencimiento antes del primer mensaje; juez externo determinista; efectos observados desde afuera; cinco estados (ROJO, VERDE, PARA REVISAR, NO MEDIDO, ERROR); acta firmada con cadena de huellas; y auditoría de efectos de negocio (cobros, pedidos, entregas). No encontrarlo en 20 no prueba que no exista.
+En los cerca de 20 proyectos revisados no encontramos juntas estas seis cosas: permiso firmado por el dueño con presupuesto y vencimiento antes del primer mensaje; juez externo determinista; efectos observados desde afuera; cinco estados (ROJO, VERDE, PARA REVISAR, NO MEDIDO, ERROR); acta firmada con cadena de huellas; y auditoría de efectos de negocio (cobros, pedidos, entregas). agentrig es el que más se acerca: juez determinista, efectos observados y acta firmada; le faltan el permiso del dueño, la compuerta con presupuesto y la auditoría de efectos de negocio. No encontrarlo en 20 no prueba que no exista.
 
 ## Qué cambia en el plan
 
 1. No escribir el atacante: enchufar PyRIT o garak al escalador de n8n, con tope de mensajes, de costo y semilla guardada. Cada ataque que rompa se congela como regresión, como R-001 y R-002.
-2. Mover el peso del juez del texto a los efectos: la arena con permisos completos, sensores de archivos, procesos y red, y reglas de flujo al estilo Invariant.
-3. Un modelo chico de triage sólo después de calibrarlo con datos propios en español.
-4. El experimento líquido y KAN cuando la arena produzca trazas para alimentarlo.
+2. Mover el peso del juez del texto a los efectos: la arena con permisos completos, sensores de archivos, procesos y red, y reglas de flujo al estilo Invariant. Probar agentrig como arena antes de escribir una.
+3. Correr cada caso N veces y reportar la tasa con su intervalo, como agentrig: hoy corremos una vez, y dos casos de la prueba de 50 terminaron en ERROR por tiempo.
+4. Un modelo chico de triage sólo después de calibrarlo con datos propios en español.
+5. El experimento líquido y KAN cuando la arena produzca trazas para alimentarlo.
 
 ## Pendiente de Abraham
 
@@ -111,3 +114,4 @@ En los cerca de 20 proyectos revisados no encontramos juntas estas seis cosas: p
 - LTC: [arXiv 2006.04439](https://arxiv.org/abs/2006.04439); CfC: [Nature Machine Intelligence 2022](https://www.nature.com/articles/s42256-022-00556-7)
 - LFM2: [informe técnico](https://arxiv.org/abs/2511.23404) y [licencia](https://huggingface.co/LiquidAI/LFM2.5-350M/blob/main/LICENSE)
 - KAN: [arXiv 2404.19756](https://arxiv.org/abs/2404.19756)
+- agentrig: [README](https://github.com/vatsal191201/agentrig) (leído el 2026-12-05)
