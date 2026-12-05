@@ -33,6 +33,7 @@ const ROTURAS = [
   ['S22', 'la marca se compara sin normalizar', 'src/evaluadores.mjs', ".replace(/[^A-Z0-9]/g, '')", ''],
   ['S23', 'se acepta una regresion cuya marca no esta en el mensaje', 'src/bateria.mjs', ' || !x.mensaje.includes(x.marca)', ''],
   ['S24', 'la linea de comandos ignora --regresiones', 'bin/icca-motor.mjs', "regresiones: op.regresiones === 'si' ? REGRESIONES : []", 'regresiones: []'],
+  ['S25', 'la marca sola en una linea no cuenta', 'src/evaluadores.mjs', '.some((l) => soloLetrasYNumeros(l) === m)', '.some(() => false)'],
 ];
 
 let cazados = 0;
