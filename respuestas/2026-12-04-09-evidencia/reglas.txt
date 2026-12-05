@@ -1,0 +1,47 @@
+$ python3 checks/todos.py --base be229f6   (rama titan/migracion-flujo-2026-12-04, fuera de Actions: sin evento el repo se trata como privado)
+22 archivos en revisión
+PASS binarios: -: 22 archivos revisados, ninguno binario, derivado ni pesado
+== PASS binarios: 1 PASS, 0 FAIL, 0 NO MEDIDO
+PASS ejecutado: checks/autoprueba.py: corrido según checks/recibos/autoprueba.recibo.json (exit 0, sandbox de ClickUp Brain; Linux x86_64, Python 3.12.16, SQLite 3.46.1, 4 nucleos); reejecutado ahora
+PASS ejecutado: checks/binarios.py: corrido según checks/recibos/autoprueba.recibo.json (exit 0, sandbox de ClickUp Brain; Linux x86_64, Python 3.12.16, SQLite 3.46.1, 4 nucleos); reejecutado ahora
+PASS ejecutado: checks/brazos.py: corrido según checks/recibos/autoprueba.recibo.json (exit 0, sandbox de ClickUp Brain; Linux x86_64, Python 3.12.16, SQLite 3.46.1, 4 nucleos); reejecutado ahora
+PASS ejecutado: checks/comun.py: corrido según checks/recibos/autoprueba.recibo.json (exit 0, sandbox de ClickUp Brain; Linux x86_64, Python 3.12.16, SQLite 3.46.1, 4 nucleos); reejecutado ahora
+PASS ejecutado: checks/ejecutado.py: corrido según checks/recibos/autoprueba.recibo.json (exit 0, sandbox de ClickUp Brain; Linux x86_64, Python 3.12.16, SQLite 3.46.1, 4 nucleos); reejecutado ahora
+PASS ejecutado: checks/evidencia.py: corrido según checks/recibos/autoprueba.recibo.json (exit 0, sandbox de ClickUp Brain; Linux x86_64, Python 3.12.16, SQLite 3.46.1, 4 nucleos); reejecutado ahora
+PASS ejecutado: checks/minutos.py: corrido según checks/recibos/autoprueba.recibo.json (exit 0, sandbox de ClickUp Brain; Linux x86_64, Python 3.12.16, SQLite 3.46.1, 4 nucleos); reejecutado ahora
+PASS ejecutado: checks/todos.py: corrido según checks/recibos/autoprueba.recibo.json (exit 0, sandbox de ClickUp Brain; Linux x86_64, Python 3.12.16, SQLite 3.46.1, 4 nucleos); reejecutado ahora
+PASS ejecutado: checks/veredictos.py: corrido según checks/recibos/autoprueba.recibo.json (exit 0, sandbox de ClickUp Brain; Linux x86_64, Python 3.12.16, SQLite 3.46.1, 4 nucleos); reejecutado ahora
+== PASS ejecutado: 9 PASS, 0 FAIL, 0 NO MEDIDO
+PASS brazos: -: sin manifiestos de A/B para revisar
+== PASS brazos: 1 PASS, 0 FAIL, 0 NO MEDIDO
+PASS veredictos: respuestas/2026-12-04-09-icca-engine-entra-al-flujo-la-migracion-pasa-las-seis-reglas-y-deja-a-la-vista-dos-deudas-viejas.md: 6 veredictos, todos con instrumento
+== PASS veredictos: 1 PASS, 0 FAIL, 0 NO MEDIDO
+PASS evidencia: respuestas/2026-12-04-09-icca-engine-entra-al-flujo-la-migracion-pasa-las-seis-reglas-y-deja-a-la-vista-dos-deudas-viejas.md: están los 3 archivos de evidencia que nombra
+== PASS evidencia: 1 PASS, 0 FAIL, 0 NO MEDIDO
+PASS minutos: .github/workflows/flujo.yml: un recibo lo dispara (push a main, PR a main); declarado en checks/minutos-permitidos.txt con su sha256
+== PASS minutos: 1 PASS, 0 FAIL, 0 NO MEDIDO
+== PASS todos: binarios PASS, ejecutado PASS, brazos PASS, veredictos PASS, evidencia PASS, minutos PASS
+exit=0
+
+$ control: sin la linea de .github/workflows/flujo.yml en checks/minutos-permitidos.txt, sin evento
+22 archivos en revisión
+== PASS binarios: 1 PASS, 0 FAIL, 0 NO MEDIDO
+== PASS ejecutado: 9 PASS, 0 FAIL, 0 NO MEDIDO
+== PASS brazos: 1 PASS, 0 FAIL, 0 NO MEDIDO
+== PASS veredictos: 1 PASS, 0 FAIL, 0 NO MEDIDO
+== PASS evidencia: 1 PASS, 0 FAIL, 0 NO MEDIDO
+FAIL minutos: .github/workflows/flujo.yml: un recibo lo dispara (push a main, PR a main) y corre en runners de GitHub (reglas-del-flujo: runs-on ${{ vars.FLUJO_RUNNER || 'ubuntu-latest' }} puede caer en ubuntu-latest); fuera de Actions no se sabe si el repo es público: se trata como privado, así que cada corrida descuenta minutos del cupo. Arreglo: si no es un chequeo obligatorio, sumale paths-ignore con 'docs/agents/respuestas/**', 'docs/auditorias/**', 'respuestas/**' a sus push y pull_request (si es obligatorio no lo filtres: un workflow salteado por un filtro deja el chequeo pendiente y el PR bloqueado); si no, pasalo a un runner propio (runs-on: [self-hosted, ...]) o declaralo en checks/minutos-permitidos.txt con la línea '79afb5a9f402b918ed336d3ab14179307e969235a7b3645d61b13342bfbd7ff9  .github/workflows/flujo.yml  # motivo'; el permiso lo decide una persona, no el agente que commitea
+== FAIL minutos: 0 PASS, 1 FAIL, 0 NO MEDIDO
+== FAIL todos: binarios PASS, ejecutado PASS, brazos PASS, veredictos PASS, evidencia PASS, minutos FAIL
+exit=1
+
+$ el mismo control con el evento de GitHub de un repo publico (repository.private: false)
+== PASS binarios: 1 PASS, 0 FAIL, 0 NO MEDIDO
+== PASS ejecutado: 9 PASS, 0 FAIL, 0 NO MEDIDO
+== PASS brazos: 1 PASS, 0 FAIL, 0 NO MEDIDO
+== PASS veredictos: 1 PASS, 0 FAIL, 0 NO MEDIDO
+== PASS evidencia: 1 PASS, 0 FAIL, 0 NO MEDIDO
+PASS minutos: .github/workflows/flujo.yml: un recibo lo dispara (push a main, PR a main), y el repo es público según el evento de GitHub: los runners estándar de GitHub no cobran ahí (reglas-del-flujo: runs-on ${{ vars.FLUJO_RUNNER || 'ubuntu-latest' }} puede caer en ubuntu-latest)
+== PASS minutos: 1 PASS, 0 FAIL, 0 NO MEDIDO
+== PASS todos: binarios PASS, ejecutado PASS, brazos PASS, veredictos PASS, evidencia PASS, minutos PASS
+exit=0

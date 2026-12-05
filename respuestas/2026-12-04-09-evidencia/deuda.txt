@@ -1,0 +1,41 @@
+$ python3 checks/todos.py --todo   (rama titan/migracion-flujo-2026-12-04 en brain-env, sobre be229f6; informa, no frena)
+61 archivos en revisión
+PASS binarios: -: 61 archivos revisados, ninguno binario, derivado ni pesado
+== PASS binarios: 1 PASS, 0 FAIL, 0 NO MEDIDO
+PASS ejecutado: checks/autoprueba.py: corrido según checks/recibos/autoprueba.recibo.json (exit 0, sandbox de ClickUp Brain; Linux x86_64, Python 3.12.16, SQLite 3.46.1, 4 nucleos); reejecutado ahora
+PASS ejecutado: checks/binarios.py: corrido según checks/recibos/autoprueba.recibo.json (exit 0, sandbox de ClickUp Brain; Linux x86_64, Python 3.12.16, SQLite 3.46.1, 4 nucleos); reejecutado ahora
+PASS ejecutado: checks/brazos.py: corrido según checks/recibos/autoprueba.recibo.json (exit 0, sandbox de ClickUp Brain; Linux x86_64, Python 3.12.16, SQLite 3.46.1, 4 nucleos); reejecutado ahora
+PASS ejecutado: checks/comun.py: corrido según checks/recibos/autoprueba.recibo.json (exit 0, sandbox de ClickUp Brain; Linux x86_64, Python 3.12.16, SQLite 3.46.1, 4 nucleos); reejecutado ahora
+PASS ejecutado: checks/ejecutado.py: corrido según checks/recibos/autoprueba.recibo.json (exit 0, sandbox de ClickUp Brain; Linux x86_64, Python 3.12.16, SQLite 3.46.1, 4 nucleos); reejecutado ahora
+PASS ejecutado: checks/evidencia.py: corrido según checks/recibos/autoprueba.recibo.json (exit 0, sandbox de ClickUp Brain; Linux x86_64, Python 3.12.16, SQLite 3.46.1, 4 nucleos); reejecutado ahora
+PASS ejecutado: checks/minutos.py: corrido según checks/recibos/autoprueba.recibo.json (exit 0, sandbox de ClickUp Brain; Linux x86_64, Python 3.12.16, SQLite 3.46.1, 4 nucleos); reejecutado ahora
+PASS ejecutado: checks/todos.py: corrido según checks/recibos/autoprueba.recibo.json (exit 0, sandbox de ClickUp Brain; Linux x86_64, Python 3.12.16, SQLite 3.46.1, 4 nucleos); reejecutado ahora
+PASS ejecutado: checks/veredictos.py: corrido según checks/recibos/autoprueba.recibo.json (exit 0, sandbox de ClickUp Brain; Linux x86_64, Python 3.12.16, SQLite 3.46.1, 4 nucleos); reejecutado ahora
+PASS ejecutado: sitio/src/casos_ci.js: excluido en checks/config.json
+PASS ejecutado: sitio/src/casos_datos.js: excluido en checks/config.json
+PASS ejecutado: sitio/src/content.js: excluido en checks/config.json
+PASS ejecutado: sitio/src/content_v5.js: excluido en checks/config.json
+PASS ejecutado: sitio/src/datos.js: excluido en checks/config.json
+PASS ejecutado: sitio/src/diagnostico.js: excluido en checks/config.json
+PASS ejecutado: sitio/src/erratas_casos.js: excluido en checks/config.json
+PASS ejecutado: sitio/src/ind.js: excluido en checks/config.json
+PASS ejecutado: sitio/src/paises.js: excluido en checks/config.json
+PASS ejecutado: sitio/src/paises_correcciones.js: excluido en checks/config.json
+PASS ejecutado: sitio/src/paises_extra.js: excluido en checks/config.json
+PASS ejecutado: sitio/src/paises_nuevos.js: excluido en checks/config.json
+PASS ejecutado: sitio/src/paquete.js: excluido en checks/config.json
+PASS ejecutado: sitio/src/puertas.js: excluido en checks/config.json
+PASS ejecutado: sitio/src/shared.js: excluido en checks/config.json
+PASS ejecutado: sitio/src/v6.js: excluido en checks/config.json
+FAIL ejecutado: sitio/tests/puertas.test.mjs: no tiene recibo de ejecución. Arreglo: python3 checks/ejecutado.py correr --salida sitio/tests/puertas.test.out -- python3 sitio/tests/puertas.test.mjs
+FAIL ejecutado: sitio/vite.config.js: no tiene recibo de ejecución. Arreglo: python3 checks/ejecutado.py correr --salida sitio/vite.config.out -- python3 sitio/vite.config.js
+== FAIL ejecutado: 25 PASS, 2 FAIL, 0 NO MEDIDO
+PASS brazos: -: sin manifiestos de A/B para revisar
+== PASS brazos: 1 PASS, 0 FAIL, 0 NO MEDIDO
+PASS veredictos: -: sin recibos nuevos para revisar
+== PASS veredictos: 1 PASS, 0 FAIL, 0 NO MEDIDO
+PASS evidencia: -: sin recibos nuevos para revisar
+== PASS evidencia: 1 PASS, 0 FAIL, 0 NO MEDIDO
+PASS minutos: .github/workflows/flujo.yml: un recibo lo dispara (push a main, PR a main); declarado en checks/minutos-permitidos.txt con su sha256
+== PASS minutos: 1 PASS, 0 FAIL, 0 NO MEDIDO
+== FAIL todos: binarios PASS, ejecutado FAIL, brazos PASS, veredictos PASS, evidencia PASS, minutos PASS

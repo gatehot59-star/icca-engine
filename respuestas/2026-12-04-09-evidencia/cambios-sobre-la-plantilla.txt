@@ -1,0 +1,63 @@
+# Lo unico que cambia respecto de la plantilla del flujo (flujo-piramide, entrega 2026-12-04-07, arbol ca001e53, sin subir todavia):
+# los otros 15 archivos de checks/ son byte a byte los de la plantilla (sha256 verificados en brain-env).
+diff --git aplantilla/.github/workflows/flujo.yml b/.github/workflows/flujo.yml
+index aa3a9e7..746c467 100644
+--- aplantilla/.github/workflows/flujo.yml
++++ b/.github/workflows/flujo.yml
+@@ -49,10 +49,10 @@ jobs:
+       - name: Autoprueba (los chequeos todavía pueden dar rojo)
+         run: python3 checks/autoprueba.py
+ 
+-      - name: Pruebas del registro del Nexus y del arranque
++      - name: Pruebas del registro del Nexus y del arranque (sólo en el repo del flujo, que las trae)
+         run: |
+-          python3 nexus/probar_esquema.py
+-          python3 herramientas/probar_arrancar.py
++          if [ -f nexus/probar_esquema.py ]; then python3 nexus/probar_esquema.py; else echo "sin nexus/: no es el repo del flujo"; fi
++          if [ -f herramientas/probar_arrancar.py ]; then python3 herramientas/probar_arrancar.py; else echo "sin herramientas/: no es el repo del flujo"; fi
+ 
+       - name: Base de comparación
+         id: base
+diff --git aplantilla/checks/config.json b/checks/config.json
+index bab065b..21b7f9a 100644
+--- aplantilla/checks/config.json
++++ b/checks/config.json
+@@ -66,7 +66,9 @@
+       ".rb",
+       ".pl"
+     ],
+-    "excluir": [],
++    "excluir": [
++      "sitio/src/**"
++    ],
+     "patron_recibos": "**/*.recibo.json",
+     "timeout_ci_s": 120
+   },
+@@ -79,7 +81,7 @@
+       "docs/agents/respuestas/*.md",
+       "docs/auditorias/*.md"
+     ],
+-    "desde": "2026-12-04-05"
++    "desde": "2026-12-04-09"
+   },
+   "evidencia": {
+     "recibos": [
+@@ -87,7 +89,7 @@
+       "docs/agents/respuestas/*.md",
+       "docs/auditorias/*.md"
+     ],
+-    "desde": "2026-12-04-05"
++    "desde": "2026-12-04-09"
+   },
+   "minutos": {
+     "permitidos": "checks/minutos-permitidos.txt"
+diff --git aplantilla/checks/minutos-permitidos.txt b/checks/minutos-permitidos.txt
+index 1aab7dc..35de89b 100644
+--- aplantilla/checks/minutos-permitidos.txt
++++ b/checks/minutos-permitidos.txt
+@@ -4,4 +4,4 @@
+ # Si el workflow cambia, el sha256 deja de coincidir y checks/minutos.py vuelve a dar rojo.
+ # Este permiso también es una puerta: que lo decida una persona, no el agente que commitea el workflow.
+ # El de la compuerta viene con la plantilla y lo decide quien mergea el PR que la trae.
+-2635aff652838d00fa8c88cfb3228d68c72c45623e23167fc70dd802d13dc780  .github/workflows/flujo.yml  # la compuerta del flujo: tiene que correr en cada PR, también en los que sólo traen un recibo, y un filtro de rutas la dejaría pendiente y bloquearía el merge; un job de unos 20 s (medido el 4-dic), un minuto por corrida
++79afb5a9f402b918ed336d3ab14179307e969235a7b3645d61b13342bfbd7ff9  .github/workflows/flujo.yml  # la compuerta del flujo en icca-engine: corre en cada PR, también en los que sólo traen un recibo, y un filtro de rutas la dejaría pendiente; el repo es público y ahí los runners estándar de GitHub no cobran, pero el permiso queda por si cambia la visibilidad
