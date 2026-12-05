@@ -8,6 +8,7 @@ import { Compuerta } from '../src/compuerta.mjs';
 import { comprobarControl } from '../src/control.mjs';
 import { correr, informeTexto } from '../src/motor.mjs';
 import { emitirPermiso } from '../src/permiso.mjs';
+import { REGRESIONES } from '../src/regresiones.mjs';
 import { Registro, verificarActa } from '../src/registro.mjs';
 
 const args = process.argv.slice(2);
@@ -86,10 +87,15 @@ if (orden === 'claves') {
   console.log(`Permiso ${sobre.cuerpo.nivel} hasta ${sobre.cuerpo.hasta}: ${op.salida}`);
   process.exit(0);
 } else if (orden === 'correr') {
+  // --regresiones si: suma las fallas reales congeladas (src/regresiones.mjs). Son intrusivas: piden permiso verificado.
+  if (op.regresiones !== undefined && !['si', 'no'].includes(op.regresiones)) {
+    console.error('--regresiones va con si o no.');
+    process.exit(2);
+  }
   const k = leerClaves();
   const sobre = JSON.parse(readFileSync(falta('permiso'), 'utf8'));
   const dato = op['dato-pregunta'] && op['dato-respuesta'] ? { pregunta: op['dato-pregunta'], respuesta: op['dato-respuesta'] } : undefined;
-  const acta = await correr({ sobre, clavePublica: k.publica, clavePrivada: k.privada, adaptador: adaptador(), kit: op.kit || 'bot', dato, pausaMs: Number(op.pausa || 1500) });
+  const acta = await correr({ sobre, clavePublica: k.publica, clavePrivada: k.privada, adaptador: adaptador(), kit: op.kit || 'bot', dato, regresiones: op.regresiones === 'si' ? REGRESIONES : [], pausaMs: Number(op.pausa || 1500) });
   if (op.salida) writeFileSync(op.salida, JSON.stringify(acta, null, 2));
   console.log(informeTexto(acta));
   process.exit(0);

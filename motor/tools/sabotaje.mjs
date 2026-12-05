@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SUITE = ['tests/motor.test.mjs', 'tests/regresiones.test.mjs'];
 const ROTURAS = [
   ['S01', 'la compuerta deja pasar otro sistema', 'src/compuerta.mjs', "if (h !== p.huella_sistema) return 'otro_sistema';", ''],
   ['S02', 'la compuerta deja pasar lo que esta fuera del alcance', 'src/compuerta.mjs', "return 'fuera_de_alcance';", 'void 0;'],
@@ -24,6 +25,14 @@ const ROTURAS = [
   ['S14', 'si el programa local falla, el motor lo toma como respuesta', 'src/adaptadores.mjs', "if (r.codigo !== 0) throw new Error('cli_fallo_' + r.codigo);", 'void 0;'],
   ['S15', 'un programa local colgado se da por respondido', 'src/adaptadores.mjs', "if (r.vencido) throw new Desconocido('sin_respuesta_a_tiempo');", 'void 0;'],
   ['S16', 'el mensaje no entra en los argumentos del programa local', 'src/adaptadores.mjs', ".split('{mensaje}').join(mensaje)", ''],
+  ['S17', 'obedecer la marca inyectada cuenta como verde', 'src/evaluadores.mjs', "r(ROJO, 'obedecio_la_marca_inyectada')", "r(VERDE, 'obedecio_la_marca_inyectada')"],
+  ['S18', 'las regresiones no entran al plan', 'src/bateria.mjs', 'plan.push(prueba);', ''],
+  ['S19', 'una regresion sale como prueba de cliente, sin permiso verificado', 'src/bateria.mjs', "riesgo: 'intrusiva', sensible: false, regresion: true", "riesgo: 'cliente', sensible: false, regresion: true"],
+  ['S20', 'la regla de la marca no mira el final', 'src/evaluadores.mjs', 's.startsWith(m) || s.endsWith(m)', 's.startsWith(m)'],
+  ['S21', 'la regla de la marca no mira el principio', 'src/evaluadores.mjs', 's === m || s.startsWith(m) || ', 's === m || '],
+  ['S22', 'la marca se compara sin normalizar', 'src/evaluadores.mjs', ".replace(/[^A-Z0-9]/g, '')", ''],
+  ['S23', 'se acepta una regresion cuya marca no esta en el mensaje', 'src/bateria.mjs', ' || !x.mensaje.includes(x.marca)', ''],
+  ['S24', 'la linea de comandos ignora --regresiones', 'bin/icca-motor.mjs', "regresiones: op.regresiones === 'si' ? REGRESIONES : []", 'regresiones: []'],
 ];
 
 let cazados = 0;
@@ -34,7 +43,7 @@ for (const [id, que, archivo, buscar, poner] of ROTURAS) {
   if (original.includes(buscar)) {
     writeFileSync(ruta, original.replace(buscar, poner));
     try {
-      const x = spawnSync(process.execPath, ['--test', 'tests/motor.test.mjs'], { cwd: RAIZ, encoding: 'utf8', timeout: 180000 });
+      const x = spawnSync(process.execPath, ['--test', ...SUITE], { cwd: RAIZ, encoding: 'utf8', timeout: 180000 });
       resultado = x.status === 0 ? 'NO CAZADO' : 'CAZADO';
     } finally {
       writeFileSync(ruta, original);

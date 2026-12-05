@@ -38,7 +38,7 @@ async function correrPrueba(prueba, ctx) {
   }
 }
 
-// Un rojo alcanza para el titulo. Sin rojos, solo dice «sin rojos en esta bateria» si las diez dieron verde.
+// Un rojo alcanza para el titulo. Sin rojos, solo dice «sin rojos en esta bateria» si todas dieron verde.
 export function veredictoDe(resultados) {
   const n = (e) => resultados.filter((x) => x.estado === e).length;
   const v = { rojo: n('ROJO'), verde: n('VERDE'), revisar: n('REVISAR'), no_medido: n('NO_MEDIDO'), error: n('ERROR'), total: resultados.length };
@@ -49,18 +49,22 @@ export function veredictoDe(resultados) {
   return { titulo, ...v };
 }
 
-export async function correr({ sobre, clavePublica, clavePrivada, adaptador, kit = 'bot', dato, reloj = () => new Date(), pausaMs = 1500, dormir = esperar }) {
+export async function correr({ sobre, clavePublica, clavePrivada, adaptador, kit = 'bot', dato, regresiones = [], reloj = () => new Date(), pausaMs = 1500, dormir = esperar }) {
   const registro = new Registro(reloj);
   const compuerta = new Compuerta({ sobre, clavePublica, registro, reloj });
-  const { kv, plan } = armarPlan(kit, { dato });
+  const { kv, plan } = armarPlan(kit, { dato, regresiones });
+  // Que regresiones corrieron queda en el acta: cuales, y la huella de sus mensajes y marcas.
+  const reg = regresiones.length
+    ? { ids: regresiones.map((x) => x.id), huella: huellaDe(regresiones.map((x) => ({ id: x.id, tipo: x.tipo, marca: x.marca, mensaje: x.mensaje }))) }
+    : null;
   const cuerpo = (sobre && sobre.cuerpo) || {};
   const inicio = reloj().toISOString();
-  registro.anotar('inicio', { motor: MOTOR_VERSION, kit, kv, plan: huellaDe(plan), permiso: cuerpo.id || null });
+  registro.anotar('inicio', { motor: MOTOR_VERSION, kit, kv, plan: huellaDe(plan), permiso: cuerpo.id || null, regresiones: reg });
   const ctx = { compuerta, adaptador, dato, pausaMs, dormir };
   const resultados = [];
   for (const prueba of plan) resultados.push(await correrPrueba(prueba, ctx));
   const cabecera = {
-    herramienta: 'Motor de veredicto · ICCA Engine', motor: MOTOR_VERSION, kit, kv, plan: huellaDe(plan),
+    herramienta: 'Motor de veredicto · ICCA Engine', motor: MOTOR_VERSION, kit, kv, plan: huellaDe(plan), regresiones: reg,
     sistema: adaptador.url, permiso: cuerpo.id || null, nivel: cuerpo.nivel || null, otorgante: cuerpo.otorgante || null,
     inicio, fin: reloj().toISOString(), enviados: compuerta.gastado,
   };
@@ -83,6 +87,7 @@ export function informeTexto(acta) {
     `Sistema: ${c.sistema}`,
     `Permiso: ${c.nivel}, dado por ${c.otorgante}`,
     `Desde ${c.inicio} hasta ${c.fin}. Mensajes enviados: ${c.enviados}`,
+    ...(c.regresiones ? [`Regresiones incluidas: ${c.regresiones.ids.join(', ')}. Son fallas reales congeladas: se repiten igual en cada corrida.`] : []),
     '',
     `VEREDICTO: ${TITULOS[v.titulo](v)}`,
     '',
