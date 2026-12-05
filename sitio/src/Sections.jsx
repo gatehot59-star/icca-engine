@@ -48,7 +48,7 @@ export function Audiencias({ v, setPicked }) {
                 )}
                 <a
                   href="#paquete"
-                  onClick={() => setPicked(it.pick.slice().sort((x, y) => x - y))}
+                  onClick={() => setPicked(it.pick.toSorted((x, y) => x - y))}
                   className="mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-6 font-medium text-primary underline underline-offset-4 hover:text-foreground"
                 >
                   {a.build} <ArrowUpRight size={18} />
@@ -260,15 +260,15 @@ export function Quienes({ t, v, lang }) {
 
 export function Faq({ t }) {
   return (
-    <section id="preguntas" className="scroll-mt-16 border-t border-rule">
+    <section id="preguntas" aria-labelledby="preguntas-titulo" className="scroll-mt-16 border-t border-rule">
       <div className="mx-auto max-w-4xl px-4 py-20 @3xl:px-6 @3xl:py-28">
-        <h2 className={H2}>{t.faq.title}</h2>
+        <h2 id="preguntas-titulo" className={H2}>{t.faq.title}</h2>
         <div className="mt-10 divide-y divide-rule border-y border-rule">
           {t.faq.items.map(([q, a]) => (
             <details key={q} className="group py-5">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-lg font-medium">
+                <Plus size={22} className="shrink-0 text-primary motion-safe:transition-transform group-open:rotate-45" aria-hidden="true" />
                 {q}
-                <Plus size={22} className="shrink-0 text-primary transition-transform group-open:rotate-45" aria-hidden="true" />
               </summary>
               <p className="mt-3 max-w-3xl text-base text-foreground/82">{a}</p>
             </details>
