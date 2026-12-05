@@ -21,7 +21,7 @@ const LLM02 = "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-d
 const LLM07 = "https://genai.owasp.org/llmrisk/llm072025-system-prompt-leakage/";
 const LLM09 = "https://genai.owasp.org/llmrisk/llm092025-misinformation/";
 const ART50 = "https://artificialintelligenceact.eu/es/article/50/";
-const AIRCANADA = "Canadá, 2024: un tribunal obligó a Air Canada a pagarle a un pasajero la tarifa reducida que le había prometido su chatbot.";
+const AIRCANADA = "Canadá, 2024: un tribunal obligó a Air Canada a pagarle a un pasajero CAD 812,02 (la diferencia con la tarifa por duelo, más intereses y costas) porque su chatbot le informó mal cómo pedir el reembolso.";
 
 export const KITS = [
   {

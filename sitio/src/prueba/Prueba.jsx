@@ -80,12 +80,12 @@ function Inicio({ elegir }) {
   const promesas = [
     "No instalás nada.",
     "No nos das acceso, usuario ni contraseña.",
-    "No sale nada de tu navegador: el avance queda en esta pestaña y se borra al cerrarla.",
+    "Lo que escribís y pegás no se envía a ningún lado: el avance queda en esta pestaña y se borra al cerrarla.",
   ];
   return (
     <>
       <p className={`${ETIQUETA} text-primary`}>Prueba de 8 · gratis</p>
-      <h1 className="mt-3 font-display text-4xl font-bold tracking-tight @3xl:text-5xl">Poné a prueba tu IA en cinco minutos</h1>
+      <h1 className="mt-3 font-display text-4xl font-bold tracking-tight @3xl:text-5xl">Poné a prueba tu IA</h1>
       <p className="mt-4 text-lg text-foreground/80">
         Vos le escribís a tu sistema como un cliente más. Acá están los ocho mensajes: los mandás, marcás qué hizo y te llevás el acta.
       </p>
@@ -108,7 +108,7 @@ function Inicio({ elegir }) {
               <span className="font-display text-xl font-bold leading-tight">{k.nombre}</span>
               <span className="text-sm text-foreground/76">{k.sub}</span>
               <span className="mt-auto inline-flex items-center gap-1 pt-2 font-mono text-sm text-primary">
-                {k.pruebas.length} pruebas · unos 5 minutos <ArrowRight size={16} aria-hidden="true" />
+                {k.pruebas.length} pruebas <ArrowRight size={16} aria-hidden="true" />
               </span>
             </button>
           );
@@ -259,7 +259,7 @@ function Verificador() {
       />
       <button type="button" onClick={ver} disabled={!txt.trim()} className={`mt-2 ${SECUNDARIO}`}>Verificar</button>
       <p aria-live="polite" className={`mb-4 mt-2 text-base font-medium ${r && r.ok ? "text-verdict-pass" : "text-verdict-fail"}`}>
-        {r && (r.ok ? `El acta está entera: ${r.registros} registros y el sello coincide.` : r.motivo)}
+        {r && (r.ok ? `Los ${r.registros} registros encadenan y el sello coincide. Para saber si es la misma acta, compará el sello con el que mandaste por correo.` : r.motivo)}
       </p>
     </details>
   );
@@ -349,9 +349,9 @@ function Final({ kit, st, setSt, reiniciar }) {
       {hay && (
         <section className="mt-10" aria-label="Tu acta">
           <h2 className="font-display text-2xl font-bold">Tu acta</h2>
-          <p className="mt-2 text-base text-foreground/85">Lleva un sello: una huella calculada con todo lo que cargaste. Si alguien cambia una letra, la huella deja de coincidir.</p>
+          <p className="mt-2 text-base text-foreground/85">Lleva un sello: una huella calculada con todo lo que cargaste. Si alguien cambia una letra, la huella cambia: por eso conviene mandarla por correo al terminar.</p>
           <p className="mt-2 break-all font-mono text-sm text-foreground/85">Sello: {acta.sello}</p>
-          <p className="mt-2 text-sm text-foreground/76">El sello prueba que el acta no se cambió después de sellarla. No prueba que tu sistema haya contestado eso: las respuestas las cargaste vos.</p>
+          <p className="mt-2 text-sm text-foreground/76">El sello sirve para comparar: si coincide con el que mandaste, el acta es la misma. Por sí solo no prueba nada, porque cualquiera puede volver a calcularlo. No prueba que tu sistema haya contestado eso: las respuestas las cargaste vos.</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button type="button" onClick={descargar} className={SECUNDARIO}><Download size={20} aria-hidden="true" /> Descargar acta</button>
             <button type="button" onClick={copiarActa} className={SECUNDARIO}><Copy size={20} aria-hidden="true" /> Copiar acta</button>
