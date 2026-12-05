@@ -23,4 +23,11 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://icca-engine.com/?lang=en" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://icca-engine.com/" />
   </url>
+  <url>
+    <loc>https://icca-engine.com/bo/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="es-BO" href="https://icca-engine.com/bo/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://icca-engine.com/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://icca-engine.com/" />
+  </url>
 </urlset>

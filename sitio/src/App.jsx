@@ -104,6 +104,7 @@ export default function App() {
           <span>ICCA Engine · {t.foot}</span>
           <span className="flex items-center gap-4">
             <a href="#top" className="hover:text-primary">{t.top}</a>
+            <a href="/bo/" hrefLang="es-BO" className="hover:text-primary">Bolivia</a>
             <span>icca-engine.com</span>
           </span>
         </div>
