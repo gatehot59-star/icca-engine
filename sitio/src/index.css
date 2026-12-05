@@ -79,6 +79,8 @@ html.dark {
 body {
   margin: 0;
   font-family: var(--font-sans);
+  /* Si Schibsted Grotesk todavia no cargo, la fuente de respaldo se escala a su altura x (0,527, medida) y el texto no salta al cambiar. */
+  font-size-adjust: 0.527;
   font-size: var(--text-base);
   line-height: var(--text-base--line-height);
   color: var(--color-foreground);
@@ -94,6 +96,47 @@ body {
 
 summary::-webkit-details-marker {
   display: none;
+}
+
+/* IBM Plex Mono tiene otra altura x (0,516, medida): cada familia con su valor. */
+.font-mono,
+code,
+kbd,
+pre {
+  font-size-adjust: 0.516;
+}
+
+/* Titulos con lineas parejas y parrafos sin una palabra sola al final. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li,
+summary {
+  text-wrap: pretty;
+}
+
+/* Preguntas frecuentes: abren y cierran deslizando donde el navegador lo soporta; si no, al instante. */
+details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.3s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
 }
 
 ::selection {

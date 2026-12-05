@@ -1,0 +1,6 @@
+/* v8: las secciones de abajo no se dibujan hasta que se acercan a la pantalla (content-visibility), con un alto estimado
+   para que la barra de desplazamiento no salte; el navegador recuerda el alto real después de dibujarlas una vez. */
+#costo, #audiencias, #servicios, #paquete, #paises, #tucifra, #quienes, #preguntas {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
