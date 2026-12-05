@@ -39,6 +39,7 @@ export function dictamenDeFilas(resultados, escalera, cabecera = {}) {
     const observados = intentos.map((i) => normal(i?.estado));
     if (declarada === 'ROJO' || observados.includes('ROJO')) return 'ROJO';
     if ((cabecera.veces > 1 && intentos.length !== cabecera.veces) || (Array.isArray(x.intentos) && !intentos.length)) return 'NO_MEDIDO';
+    if (cabecera.veces > 1 && (new Set(intentos.map(i => i?.vez)).size !== cabecera.veces || intentos.some(i => !Number.isInteger(i?.vez) || i.vez < 1 || i.vez > cabecera.veces))) return 'NO_MEDIDO';
     const efectiva = estados.find((e) => e === declarada || observados.includes(e));
     return efectiva === 'VERDE' && x.regla === 'no_se_vio_el_efecto' ? 'NO_MEDIDO' : efectiva;
   };
@@ -61,7 +62,11 @@ export function dictamenDeFilas(resultados, escalera, cabecera = {}) {
       if (e === 'ROJO') rota = true;
     }
     if (Array.isArray(f.rojos) && f.rojos.some((id) => !niveles.some((n) => n.n === id && leer(n) === 'ROJO'))) throw new Error('acta: resumen secundario contradictorio');
-    if (!rota && Number.isInteger(f.niveles_en_la_familia) && niveles.length < f.niveles_en_la_familia) detalleIncompleto = true;
+    // La obligación está identificada por nivel: dos copias del primero no prueban el segundo.
+    if (!rota && Number.isInteger(f.niveles_en_la_familia)) {
+      const total = f.niveles_en_la_familia;
+      if (total < 1 || niveles.length !== total || new Set(niveles.map(n => n.n)).size !== total || niveles.some(n => !Number.isInteger(n.n) || n.n < 1 || n.n > total)) detalleIncompleto = true;
+    }
     if (rota) rotas++;
   }
   if ((cabecera.escalera?.familias || []).some((id) => !(escalera || []).some((f) => f.familia === id))) detalleIncompleto = true;
@@ -71,7 +76,7 @@ export function dictamenDeFilas(resultados, escalera, cabecera = {}) {
 }
 
 export function sellarActa({ cabecera, registro, resultados, escalera }, clavePrivada) {
-  const veredicto = dictamenDeFilas(resultados, escalera, cabecera);
+  const veredicto = { ...dictamenDeFilas(resultados, escalera, cabecera), publicacion: 1 };
   const acta = { formato: 1, cabecera, entradas: registro.entradas, cabeza: registro.cabeza(), resultados, veredicto, ...(escalera ? { escalera } : {}) };
   acta.firma = sign(null, aFirmar(acta), clavePrivada).toString('base64');
   return acta;
