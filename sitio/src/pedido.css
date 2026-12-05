@@ -1,0 +1,4 @@
+/* v8: el error de un campo aparece recién cuando el navegador lo marca :user-invalid (después de tocarlo o de intentar enviar). */
+.pedido .error { display: none; }
+.pedido .campo:has(:user-invalid) .error { display: block; }
+.pedido :user-invalid { border-color: var(--color-verdict-fail); }
