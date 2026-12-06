@@ -1,0 +1,7 @@
+# Exportación oficial de la única venta abierta de la demo: sin CSV confirmado
+
+5-dic-2026, Argentina. El titular autorizó usar la última descarga y aceptó la copia automática por correo únicamente si la única venta era #100. En una lectura nueva de la lista de la tienda demo se verificó una sola fila de venta, #100, enlazada al detalle ya conocido; la vista previa indicó `Total de ventas abiertas: 1` y `Te queda 1 descarga este mes`.
+
+Se pulsó Exportar en el panel oficial. Resultado visible: «Error al exportar la lista de ventas. Intentá de nuevo o volvé más tarde.» No apareció un CSV, ZIP ni descarga parcial nueva en las carpetas de descargas verificadas. Al volver a entrar por Lista de ventas se confirmó otra vez la fila #100, el total de una venta y el mismo cupo disponible. Se hizo un único reintento acotado por el filtro explícito de búsqueda `100`: se verificaron el filtro aplicado, el total de 1, el aviso de error anterior y el cupo restante. Mismo mensaje, sin archivo nuevo. No se volvió a pulsar el botón.
+
+**Salida:** pedido observado en el panel, CSV oficial no obtenido; comparación pantalla/CSV NO MEDIDA. Tras el reintento el panel seguía mostrando una descarga, no se comprobó la contabilidad interna del cupo. No se verificó recepción de la copia automática por e-mail y no se envió un mensaje por separado. No se modificó el pedido ni se cambió el plan. No se atribuye una causa al error genérico. Ante una copia que llegue después, verificar primero el archivo existente en vez de volver a pedirlo.
